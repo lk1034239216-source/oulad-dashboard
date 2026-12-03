@@ -28,23 +28,26 @@ git config --global user.email "你的邮箱@example.com"
 ```
 
 ### 2. 克隆（下载）项目仓库到本地
-向建好仓库的同学索要仓库地址（推荐使用 **Gitee 码云** 或 **GitHub**，国内网络下 Gitee 无需代理更稳定），执行：
+项目仓库已由成员 A 在 GitHub 初始化完成（仓库地址：[lk1034239216-source/oulad-dashboard](https://github.com/lk1034239216-source/oulad-dashboard)）。组内其他成员（B、C、D）在本地打开终端执行以下命令拉取代码（国内网络访问 GitHub 如遇超时，请先开启本地代理或镜像加速）：
 
 ```bash
-# 将下方链接替换为你们小组实际的仓库 HTTPS 地址
-git clone https://gitee.com/your-group/oulad-dashboard.git
+# 克隆小组实际 GitHub 仓库到本地
+git clone https://github.com/lk1034239216-source/oulad-dashboard.git
 
 # 进入项目文件夹
 cd oulad-dashboard
 ```
 
-### 3. 【建库人必做】配置 `.gitignore` 文件
-负责初始化仓库的同学（成员 A 或 B），请务必在项目根目录创建一个名为 `.gitignore` 的文件，将以下内容直接复制进去并提交到 `main` 分支。它可以自动屏蔽大文件和垃圾文件，防止队友手滑误传：
+> **提示**：克隆完成后，请按第二节与第三节切换至你自己的专属分支（如 `git checkout -b feat/member-b-sankey`），并将群共享中的 `data_raw/`（原始 OULAD CSV 数据集）手动复制到项目根目录下（已被 `.gitignore` 自动忽略，不会误传）。
+
+### 3. 【已完成】配置 `.gitignore` 文件
+项目根目录的 `.gitignore` 已由成员 A 初始化并提交至 `main` 分支，**其他队友克隆仓库后可直接使用，无需重复创建**。当前规则会自动屏蔽大文件、开题资料和本地临时文件，防止队友手滑误传：
 
 ```gitignore
 # ====== 1. 严禁上传的大体量数据目录 ======
 data_raw/
 data_interim/
+开题报告/
 *.csv
 *.parquet
 *.zip
@@ -130,8 +133,8 @@ git push origin feat/member-c-scatter
 当你完成了一个完整阶段（例如：写完了自己的 Python 脚本并生成了 JSON，或画完了 ECharts 图表），按以下步骤申请合并：
 
 1. 在本地执行完上面的第 4、5 步，把最新代码 `push` 到你的远程分支。
-2. 打开浏览器进入小组的 GitHub / Gitee 仓库主页。
-3. 点击页面上的 **Pull Requests**（Gitee 叫 **Pull Requests / 合并请求**） $\to$ 点击 **New Pull Request**。
+2. 打开浏览器进入小组的 GitHub 仓库主页：[https://github.com/lk1034239216-source/oulad-dashboard](https://github.com/lk1034239216-source/oulad-dashboard)。
+3. 点击页面上的 **Pull Requests** $\to$ 点击 **New Pull Request**。
 4. 设置合并方向：`base: main` $\leftarrow$ `compare: feat/你的分支名`。
 5. 填写简短标题（如“合并成员C散点图组件”），点击提交。
 6. 在微信群里 `@组长` 或 `@成员B` 确认无冲突后，点击 **Merge** 按钮即合流成功！合流后，其他队友执行 `git pull origin main` 就能立刻拿到你的最新代码。
@@ -177,7 +180,7 @@ git checkout -- 报错的文件路径
 
 | 场景 | 命令 |
 | :--- | :--- |
-| 下载仓库到本地 | `git clone <仓库地址>` |
+| 下载仓库到本地 | `git clone https://github.com/lk1034239216-source/oulad-dashboard.git` |
 | 查看当前在哪个分支 | `git branch` |
 | 创建并切换新分支 | `git checkout -b <分支名>` |
 | 切换到已有分支 | `git checkout <分支名>` |
