@@ -1,0 +1,129 @@
+:root {
+  color-scheme: dark;
+  --bg-deep: #070d18;
+  --bg-panel: rgba(14, 25, 43, 0.92);
+  --border-panel: rgba(56, 189, 248, 0.22);
+  --accent: #38bdf8;
+  --text-main: #e2e8f0;
+  --text-sub: #7c8ea8;
+  --gap: 0.75rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  /* 按屏宽整体缩放，1440/1920 屏都能保持在 100vh 内不溢出 */
+  font-size: clamp(12px, 0.78vw, 16px);
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  color: var(--text-main);
+  background:
+    radial-gradient(1200px 600px at 50% -10%, rgba(56, 189, 248, 0.14), transparent 70%),
+    var(--bg-deep);
+  overflow: hidden;
+}
+
+/* ===== 大屏整体骨架 ===== */
+.dashboard {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.dash-header {
+  height: 3.6rem;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--border-panel);
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.12), transparent);
+}
+
+.dash-header__title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-shadow: 0 0 1.5rem rgba(56, 189, 248, 0.55);
+}
+
+.dash-header__right {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.chip {
+  font-size: 0.85rem;
+  color: var(--text-sub);
+  border: 1px solid var(--border-panel);
+  border-radius: 999px;
+  padding: 0.25rem 0.75rem;
+}
+
+/* ===== 3-4-3 栅格 ===== */
+.dash-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 30fr 40fr 30fr;
+  gap: var(--gap);
+  padding: var(--gap);
+}
+
+.dash-col {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.dash-col--center {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1.35fr) auto minmax(0, 1fr);
+  gap: var(--gap);
+  min-height: 0;
+}
+
+/* 高度配比工具类 */
+.flex-1 { flex: 1 1 0; min-height: 0; }
+.flex-2 { flex: 2 1 0; min-height: 0; }
+.flex-3 { flex: 3 1 0; min-height: 0; }
+
+/* 小屏笔记本（1440x900）收紧留白 */
+@media (max-width: 1600px) {
+  :root { --gap: 0.55rem; }
+  .dash-header { height: 3.1rem; }
+  .dash-header__title { font-size: 1.25rem; }
+}
+
+.placeholder {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  color: var(--text-sub);
+  font-size: 0.9rem;
+  border: 1px dashed rgba(124, 142, 168, 0.35);
+  border-radius: 0.4rem;
+}
+
+.placeholder strong {
+  color: var(--accent);
+  font-weight: 600;
+}
