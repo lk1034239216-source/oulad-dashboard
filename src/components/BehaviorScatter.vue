@@ -60,11 +60,12 @@ const weekKeys = computed(() =>
     .sort((a, b) => a - b)
 )
 
-/* 滑块步长与快照步长不一致时，回退到不大于当前周的最大快照周 */
+/* 滑块步长与快照步长不一致时，回退到不大于当前周的最大快照周；
+   若当前周早于最小快照周（第 0–2 周），必须返回 null 走空状态，不能兜到第一个快照 */
 function resolveWeek(week) {
   const keys = weekKeys.value
   if (!keys.length) return null
-  let picked = keys[0]
+  let picked = null
   for (const k of keys) {
     if (k <= week) picked = k
     else break
@@ -146,12 +147,15 @@ function buildOption(snap) {
         const d = p.data
         if (!d || !d.id) return ''
         const dot = (c) => `<span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${c};margin-right:6px"></span>`
+        const late = Number.isFinite(d.lateRate) ? `${(d.lateRate * 100).toFixed(0)}%` : '—'
+        const quad = d.quadrant || '—'
+        const level = d.riskLevel || '—'
         return [
           `<div style="font-weight:600;margin-bottom:4px">学生 ${d.id}</div>`,
           `<div>累计点击：${d.value[0]} 次</div>`,
-          `<div>加权均分：${d.value[1].toFixed(1)} 分</div>`,
-          `<div>逾期缺交率：${(d.lateRate * 100).toFixed(0)}%</div>`,
-          `<div style="margin-top:4px">${dot(RISK_COLOR[d.riskLevel] || C.textMuted)}${d.quadrant} · ${d.riskLevel}</div>`
+          `<div>加权均分：${Number(d.value[1]).toFixed(1)} 分</div>`,
+          `<div>逾期缺交率：${late}</div>`,
+          `<div style="margin-top:4px">${dot(RISK_COLOR[d.riskLevel] || C.textMuted)}${quad} · ${level}</div>`
         ].join('')
       }
     },
@@ -189,9 +193,11 @@ function buildOption(snap) {
         name: '全班学生',
         type: 'scatter',
         data: points,
-        large: points.length > 1500,
-        largeThreshold: 1500,
+        /* 不开 large 模式：large 走位图快路径，会忽略逐点 symbolSize/itemStyle，
+           而本图恰恰靠点大小表示迟交率、颜色表示风险等级。2k 点用 progressive 足够流畅 */
+        large: false,
         progressive: 800,
+        progressiveThreshold: 1500,
         emphasis: {
           focus: 'self',
           itemStyle: { borderColor: '#FFFFFF', borderWidth: 1.5 }
@@ -227,37 +233,71 @@ function buildOption(snap) {
   }
 }
 
+/* 空/错误状态必须把头部统计和图表实例一起清干净：
+   否则会残留上一周的"在读人数/截断数"，且 chart 会绑在已被 v-if 移除的 DOM 上 */
+function resetChartState() {
+  activeWeek.value = null
+  snapshotSize.value = 0
+  clippedCount.value = 0
+  currentSnapshot = null
+  currentRows = []
+  if (resizeObserver) {
+    resizeObserver.disconnect()
+    resizeObserver = null
+  }
+  if (chart) {
+    chart.dispose()
+    chart = null
+  }
+}
+
+function observeResize() {
+  if (!chartEl.value || !window.ResizeObserver) return
+  if (!resizeObserver) resizeObserver = new ResizeObserver(handleResize)
+  resizeObserver.disconnect()
+  resizeObserver.observe(chartEl.value)
+}
+
+/* v-if 切换会重建 DOM，实例必须跟着重建，否则 setOption 画在已脱离文档的旧节点上 */
+function ensureChart() {
+  if (chart && chart.getDom() !== chartEl.value) {
+    chart.dispose()
+    chart = null
+  }
+  if (!chart) {
+    ensureTheme()
+    chart = echarts.init(chartEl.value, 'oulad-dark')
+    chart.on('click', (params) => {
+      const id = params?.data?.id
+      if (id) emit('update:selectedStudentId', String(id))
+    })
+    observeResize()
+  }
+  return chart
+}
+
 function render() {
-  const week = resolveWeek(props.currentWeek)
-  activeWeek.value = week
-  if (week === null) {
-    state.value = 'empty'
-    currentSnapshot = null
-    currentRows = []
+  if (state.value === 'error') {
+    resetChartState()
     return
   }
-  if (state.value === 'error') return
-  const snap = snapshots.value[String(week)]
+  const week = resolveWeek(props.currentWeek)
+  const snap = week === null ? null : snapshots.value[String(week)]
   if (!snap || !snap.students?.length) {
+    resetChartState()
     state.value = 'empty'
     return
   }
   state.value = 'ready'
+  activeWeek.value = week
   currentSnapshot = snap
   currentRows = snap.students
-  snapshotSize.value = currentRows.length
+  snapshotSize.value = snap.students.length
 
   nextTick(() => {
     if (!chartEl.value) return
-    if (!chart) {
-      ensureTheme()
-      chart = echarts.init(chartEl.value, 'oulad-dark')
-      chart.on('click', (params) => {
-        const id = params?.data?.id
-        if (id) emit('update:selectedStudentId', String(id))
-      })
-    }
-    chart.setOption(buildOption(snap), true)
+    const c = ensureChart()
+    c.setOption(buildOption(snap), true)
     highlight(props.selectedStudentId)
   })
 }
@@ -267,14 +307,27 @@ function highlight(studentId) {
   if (!chart || !currentSnapshot) return
   const idx = currentRows.findIndex((r) => String(r.id) === String(studentId))
   if (idx < 0) {
-    chart.setOption({ series: [{ name: '选中学生', data: [] }] })
+    /* setOption 的 series 是按索引合并的，必须用 {} 占住第一个系列，否则会清空主散点 */
+    chart.setOption({ series: [{}, { name: '选中学生', data: [] }] })
     return
   }
   const row = currentRows[idx]
   chart.setOption({
     series: [
       {},
-      { name: '选中学生', data: [{ id: row.id, value: [row.clicks, row.score] }] }
+      {
+        name: '选中学生',
+        /* 高亮圈也要带全字段，否则 Tooltip 里会是 NaN% 和 undefined */
+        data: [
+          {
+            id: row.id,
+            value: [row.clicks, row.score],
+            quadrant: row.quadrant,
+            lateRate: row.late_rate,
+            riskLevel: row.risk_level
+          }
+        ]
+      }
     ]
   })
   chart.dispatchAction({ type: 'showTip', seriesIndex: 0, dataIndex: idx })
@@ -285,19 +338,15 @@ function handleResize() {
 }
 
 onMounted(async () => {
+  window.addEventListener('resize', handleResize)
   await loadData()
   render()
-  if (window.ResizeObserver && chartEl.value) {
-    resizeObserver = new ResizeObserver(handleResize)
-    resizeObserver.observe(chartEl.value)
-  } else {
-    window.addEventListener('resize', handleResize)
-  }
 })
 
 onBeforeUnmount(() => {
-  resizeObserver?.disconnect()
   window.removeEventListener('resize', handleResize)
+  resizeObserver?.disconnect()
+  resizeObserver = null
   chart?.dispose()
   chart = null
 })
@@ -307,13 +356,22 @@ watch(
   () => props.courseKey,
   async () => {
     state.value = 'loading'
-    chart?.dispose()
-    chart = null
+    resetChartState()
     await loadData()
     render()
   }
 )
 watch(() => props.selectedStudentId, (id) => highlight(id))
+/* 父组件异步传 data（或切课程时同时换 data）时也要重画，否则会一直停在本地 fetch 的旧数据 */
+watch(
+  () => props.data,
+  (val) => {
+    if (!val) return
+    payload.value = val
+    state.value = 'ready'
+    render()
+  }
+)
 </script>
 
 <style scoped>

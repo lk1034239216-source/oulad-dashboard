@@ -81,3 +81,15 @@ const chart = echarts.init(dom, 'oulad-dark')
 python scripts/03_gen_behavior_scatter.py --course FFF_2014J --max-mb 2.0
 python scripts/make_preview.py
 ```
+
+脚本默认 `--step 3`，与上面的交付口径一致；体积守卫仍会在超 2MB 时自动放大步长。
+
+---
+
+## 四、数值口径与实现备注（v1.1 · 联调时容易被问到的几处）
+
+1. **`ref_lines.median_clicks` 是浮点数**（如 `479.5`，因为偶数人时中位数会落在两数中间）。脚本的分象限判定和前端画的十字参考线**用的是同一个值**，组件侧不要再取整，否则会出现"点在线上却被算成低投入"的矛盾。
+2. **第 0 周被跳过、第 1–2 周不在快照表里**。原因是没有作业截止时全员成绩为 0，四象限会整体误判成"标杆/高潜"。组件遇到"当前周早于最早快照周"会显示空状态，不会拿第 3 周的数据顶替。
+3. **VLE 的教学周按 `week = floor(date/7)` 截断到 `[-2, 35]`**，与 spec 一致。副作用是第 36 周及以后的点击会并入第 35 周；当前最大快照是第 33 周，不受影响，但如果以后把步长改到能取到第 35 周，需要重新评估这个口径（这条要和成员 A 一起定，不能单方面改）。
+4. **组件关闭了 ECharts 的 `large` 模式**。`large` 走位图快路径，会忽略逐点 `symbolSize` / `itemStyle`，而本图恰恰靠点大小表示迟交率、颜色表示风险等级；1600+ 个点改用 `progressive` 渲染，实测流畅。
+5. **`id_student` 一律字符串、`id_assessment` 一律 int64**，脚本在读入后统一 `normalize_keys()` 转换。成员 A 的 `clean_base` 里 parquet 的键常是 int64，不统一会让点击和成绩静默变成 0。

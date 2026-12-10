@@ -34,6 +34,8 @@ OUT_ROOT = ROOT / "public" / "data"
 
 WEEK_MIN, WEEK_MAX = -2, 35
 
+VALID_LEVELS = {"high", "medium", "low"}
+
 QUADRANT = {
     (True, True): "Q1_标杆",     # 高投入 高分
     (False, True): "Q2_高潜",    # 低投入 高分
@@ -49,6 +51,24 @@ def log(msg):
 def course_parts(course_key):
     module, presentation = course_key.split("_", 1)
     return module, presentation
+
+
+def normalize_keys(tables):
+    """统一主外键类型：id_student 全转字符串、id_assessment 全转 int64。
+
+    A 的 clean_base 里 parquet 的 id_student 常是 int64，而 studentInfo 被转成了 str；
+    两边不一致时 reindex / idx_of 会大面积匹配失败，点击和成绩会静默变成 0。
+    """
+    for name, df in tables.items():
+        if not isinstance(df, pd.DataFrame):
+            continue
+        if "id_student" in df.columns:
+            tables[name] = df.assign(id_student=df["id_student"].astype(str))
+        if "id_assessment" in df.columns:
+            tables[name] = tables[name].assign(
+                id_assessment=tables[name]["id_assessment"].astype("int64")
+            )
+    return tables
 
 
 def read_clean_base(course_key):
@@ -73,7 +93,7 @@ def read_clean_base(course_key):
         if name not in tables:
             return None
     log("[source] 使用成员 A 的 clean_base: %s" % base)
-    return tables
+    return normalize_keys(tables)
 
 
 def read_raw(course_key):
@@ -130,6 +150,10 @@ def read_raw(course_key):
         )
         if hit.any():
             parts.append(chunk.loc[hit, ["id_student", "date", "sum_click"]])
+    if not parts:
+        raise SystemExit(
+            "[error] data_raw/studentVle.csv 里没有 %s 的记录，请确认课程代码与 presentation" % course_key
+        )
     vle = pd.concat(parts, ignore_index=True)
     vle["id_student"] = vle["id_student"].astype(str)
 
@@ -148,13 +172,18 @@ def read_raw(course_key):
 
 
 def load_risk_table(course_key):
-    """读成员 D 的 risk_weekly.csv；不存在则返回 None。"""
+    """读成员 D 的 risk_weekly.csv；不存在或该课程无记录则返回 None。"""
     for path in (INTERIM / "risk_weekly.csv", INTERIM / "clean_base" / "risk_weekly.csv"):
         if path.is_file():
             df = pd.read_csv(path, dtype={"id_student": str})
             need = {"course_key", "week", "id_student", "risk_level"}
             if need.issubset(df.columns):
                 df = df[df.course_key == course_key]
+                df["risk_level"] = df["risk_level"].astype(str).str.strip().str.lower()
+                df = df[df.risk_level.isin(VALID_LEVELS)]
+                if df.empty:
+                    log("[risk] %s 里没有 %s 的合法 risk_level，回退内置公式" % (path.name, course_key))
+                    continue
                 log("[risk] 使用成员 D 的 risk_weekly.csv（%d 行）" % len(df))
                 return df
             log("[risk] %s 缺少必需列 %s，忽略" % (path.name, need - set(df.columns)))
@@ -223,6 +252,7 @@ def build_snapshots(course_key, tables, step, risk_df):
     if risk_df is not None:
         for row in risk_df.itertuples(index=False):
             risk_lookup[(row.week, row.id_student)] = row.risk_level
+    risk_hits = 0
 
     valid_assess = ~np.isnan(deadline)
 
@@ -272,19 +302,21 @@ def build_snapshots(course_key, tables, step, risk_df):
         ref_median = float(np.median(clicks_k)) if len(clicks_k) else 0.0
         ref_avg = float(np.round(score_k.mean(), 1)) if len(score_k) else 0.0
 
-        # 风险：优先 D 的表，缺失则按 spec 第 314 行公式复现
+        # 风险：优先 D 的表，缺失或取值非法则按 spec 第 314 行公式复现
         risk_levels = []
         for j, i in enumerate(keep):
             sid = student_ids[i]
             lvl = risk_lookup.get((w, sid))
-            if lvl is None:
+            if lvl in VALID_LEVELS:
+                risk_hits += 1
+            else:
                 risk = (
                     0.4 * (1.0 - score_k[j] / 100.0)
                     + 0.35 * min(inactive_k[j] / 28.0, 1.0)
                     + 0.25 * float(late_k[j])
                 )
                 lvl = "high" if risk > 0.6 else ("medium" if risk >= 0.3 else "low")
-            risk_levels.append(str(lvl).strip().lower())
+            risk_levels.append(lvl)
 
         rows = []
         for j, i in enumerate(keep):
@@ -302,7 +334,8 @@ def build_snapshots(course_key, tables, step, risk_df):
             )
         rows.sort(key=lambda r: r["id"])
         snapshots[str(w)] = {
-            "ref_lines": {"median_clicks": int(ref_median), "avg_score": ref_avg},
+            # 中位数保留完整精度：判定用 12.5 就必须在图上画在 12.5，不能用 int() 截成 12
+            "ref_lines": {"median_clicks": round(ref_median, 1), "avg_score": ref_avg},
             "students": rows,
         }
 
@@ -311,7 +344,7 @@ def build_snapshots(course_key, tables, step, risk_df):
         "weeks": [int(k) for k in snapshots.keys()],
         "weeks_skipped_no_score": skipped,
         "student_total": int(n),
-        "risk_source": "risk_weekly.csv(D)" if risk_df is not None else "builtin-spec-formula",
+        "risk_source": "risk_weekly.csv(D)" if risk_hits else "builtin-spec-formula",
         "ref_line_rule": "clicks>=median & score>=avg 分四象限；每周边界独立计算",
     }
     return snapshots, meta
@@ -324,7 +357,7 @@ def dumps(payload):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--course", default="FFF_2014J")
-    ap.add_argument("--step", type=int, default=2, help="教学周采样步长，默认 2")
+    ap.add_argument("--step", type=int, default=3, help="教学周采样步长，默认 3（与 README 交付口径一致）")
     ap.add_argument("--max-mb", type=float, default=2.0, help="单份 JSON 体积上限(MB)，超限自动放大步长")
     args = ap.parse_args()
 
@@ -332,10 +365,7 @@ def main():
     tables = read_clean_base(course_key)
     if tables is None:
         tables = read_raw(course_key)
-
-    for key in ("id_student",):
-        if key in tables["studentInfo"].columns:
-            tables["studentInfo"] = tables["studentInfo"].assign(**{key: tables["studentInfo"][key].astype(str)})
+    tables = normalize_keys(tables)
 
     risk_df = load_risk_table(course_key)
 
@@ -351,7 +381,11 @@ def main():
         }
         text = dumps(payload)
         size = len(text.encode("utf-8"))
-        if size <= limit or step >= 8:
+        if size <= limit:
+            break
+        if step >= 8:
+            log("[size] 警告：step 已到 %d 仍为 %.2f MB，超过 %.2f MB 上限，请人工确认是否可接受"
+                % (step, size / 1024 / 1024, args.max_mb))
             break
         log("[size] step=%d 输出 %.2f MB 超过 %.2f MB，步长放大到 %d 重算"
             % (step, size / 1024 / 1024, args.max_mb, step + 1))
@@ -373,7 +407,7 @@ def main():
             q = {}
             for s in snap["students"]:
                 q[s["quadrant"]] = q.get(s["quadrant"], 0) + 1
-            log("   week %3d 在读数 %5d  中位数点击 %7d  均分 %6.1f  %s"
+            log("   week %3d 在读数 %5d  中位数点击 %7.1f  均分 %6.1f  %s"
                 % (w, len(snap["students"]), snap["ref_lines"]["median_clicks"],
                    snap["ref_lines"]["avg_score"], q))
 
