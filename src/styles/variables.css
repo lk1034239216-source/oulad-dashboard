@@ -1,0 +1,32 @@
+:root {
+  --bg-app: #0B1120;
+  --bg-panel: #151E32;
+  --bg-panel-hover: #1C2740;
+  --border-panel: #2A3A55;
+  --grid-line: #1E2A44;
+
+  --text-primary: #E5E7EB;
+  --text-secondary: #A9B4C7;
+  --text-muted: #8B98AD;
+
+  --risk-high: #FF4D4F;
+  --risk-medium: #FAAD14;
+  --risk-low: #52C41A;
+  --metric-avg: #1890FF;
+
+  --quadrant-q1: #52C41A;
+  --quadrant-q2: #1890FF;
+  --quadrant-q3: #FF4D4F;
+  --quadrant-q4: #FAAD14;
+
+  --font-family-base: 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+  --font-family-num: 'DIN Alternate', 'Bebas Neue', 'Microsoft YaHei', sans-serif;
+  --font-size-kpi: 28px;
+  --font-size-title: 16px;
+  --font-size-body: 13px;
+  --font-size-caption: 12px;
+
+  --panel-radius: 8px;
+  --panel-padding: 14px;
+  --panel-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
