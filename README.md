@@ -1,28 +1,178 @@
+---
+title: "基于点击流日志的在线学习者流失风险预警与学情画像系统 (oulad-dashboard)"
+abstract: "第 9 小组数据可视化期末项目总览文档，涵盖任课教师单课程督学定位、3-4-3 大屏架构、Python-JSON 数据流水线、快速启动方式、团队分工进度、全组统一视觉与 Tooltip 规范及跨模块联调契约。"
+date: 2026-12-11
+keywords: ["OULAD", "学习分析", "流失预警", "Vue 3", "ECharts 5", "数据可视化"]
+status: "active"
+---
+
 # oulad-dashboard
 
-《基于点击流日志的在线学习者流失风险预警与学情画像系统》· 第 9 小组
+**《基于点击流日志的在线学习者流失风险预警与学情画像系统》· 第 9 小组**
 
 ---
 
-## 一、图表字体与 Tooltip 样式规范（v1.0 · 成员 C 维护）
+## 一、项目简介与核心定位
 
-全组六张图共用这一套视觉规范，改色值先在这里改，不要在组件里硬编码。
+本项目基于英国开放大学公开学习分析数据集 **OULAD（Open University Learning Analytics Dataset）**，面向**教授单门课程的一线任课教师**打造微观测学与学情预警可视化大屏。系统默认演示班次为 **`FFF_2014J`**（STEM 核心课），并支持通过顶部下拉框切换至备选班次 **`BBB_2014J`** 与 **`CCC_2014J`**。
 
-### 1.1 唯一语义色标
+全屏围绕任课教师每周督学最关心的 4 个闭环问题展开：
+1. **全局稳不稳（成员 A）**：截至本周班里在读多少人？周活跃率是否下滑？作业截止周（DDL）前后是否出现集中退课潮？
+2. **教学卡在哪（成员 B）**：学生在具体哪一次考核/作业节点集中流失？及格/优秀组与不及格/退课组在六大类 VLE 资源使用上差距何在？
+3. **班级怎么分层（成员 C）**：全班学生在“学习投入 vs 测评成绩”四象限中如何分布？谁属于“高投入低分（需答疑）”，谁属于“低投入低分（高危摆烂）”？
+4. **这周找谁谈话（成员 D）**：本周急需干预的高危学生榜单是谁？触犯了哪些可解释预警规则？相对班级均值的五维短板在哪里？
+
+---
+
+## 二、系统架构与技术栈
+
+### 2.1 技术栈
+
+- **数据清洗与建模层**：Python 3（`pandas`、`numpy`）— 流式处理千万级点击流日志并聚合为轻量级静态 JSON 契约文件。
+- **前端可视化层**：Vue 3.5 + Vite 6 + Pinia 2 + ECharts 5 — 采用前后端静态 JSON 解耦，无后端服务依赖，开箱即跑。
+
+### 2.2 3-4-3 大屏布局与两级数据流水线
+
+```text
+[OULAD 原始 CSV (data_raw/)]
+       │
+       ▼ (成员 A：scripts/00_clean_base.py)
+[阶段 1：data_interim/clean_base/ 统一清洗底座] ──────────┐
+       │                                                   │
+       ▼ (成员 D：04_gen_risk_profile.py)                  ▼ (成员 B：02_gen_assessment_resource.py)
+[阶段 2：data_interim/risk_weekly.csv 唯一风险表]    [assessment_resource.json]
+       │                                                   │
+       ├──────────────────────┬──────────────────────┐     │
+       ▼ (成员 D)             ▼ (成员 C)             ▼ (成员 A)
+[risk_profile.json]   [behavior_scatter.json]  [overview_trend.json] + [courses.json]
+```
+
+大屏采用 **30%（左栏）- 40%（中栏）- 30%（右栏）** 三栏全屏响应式布局（适配 `1920×1080` 与 `1440×900`）：
+- **顶栏 Header**：`TopHeader.vue`（课程班次切换、当前教学周与学业阶段指示、已锁定学生清理徽标）
+- **左栏 30%（教学瓶颈诊断 · 成员 B）**：`AssessmentSankey.vue` + `ResourceCompareChart.vue`
+- **中栏 40%（态势与分层 · 成员 A & 成员 C）**：`KpiCards.vue` → `WeeklyTrendChart.vue` → `WeekTimeline.vue` → `BehaviorScatter.vue`
+- **右栏 30%（靶向督学 · 成员 D）**：`RiskAlertTable.vue` + `StudentRadar.vue`
+
+### 2.3 三大跨组件联动流向（Pinia `useDashboardStore`）
+
+1. **切换班次（`selectedCourse`）**：顶部下拉框切换后，各模块自动拉取对应 `public/data/{course_key}/` 下的 JSON 并重置到该班次 `default_week`（16 周）。
+2. **拖动时间轴（`currentWeek`）**：`WeekTimeline.vue` 拖动/播放或点击 `WeeklyTrendChart.vue` 周次时，同步更新顶部 KPI、趋势图高亮线、四象限散点图快照以及右栏高危榜单与雷达图。
+3. **点击学生下钻（`selectedStudentId`）**：在散点图或右栏高危榜单点击任意学生，高亮定位散点图对应气泡并同步更新个体五维雷达图与顶栏锁定标签。
+
+---
+
+## 三、项目目录结构
+
+```text
+期末项目/
+├── index.html                          # 前端入口页
+├── package.json                        # Vue 3 / Vite 6 / Pinia 2 / ECharts 5 依赖配置
+├── vite.config.js                      # Vite 构建与开发服务器配置
+├── data_interface_spec.md              # 前后端 JSON 数据接口与联调规范 (v1.0)
+├── team_task_allocation.md             # 四人纵向包干分工任务书 (v2.0)
+├── git_collaboration_guide.md          # 团队 Git 分支隔离与 PR 协作指南
+├── scripts/
+│   ├── README.md                       # 清洗脚本运行说明与 clean_base 字段契约
+│   ├── 00_clean_base.py                # [成员 A] 公共清洗底座脚本（流式过滤 studentVle）
+│   ├── 01_gen_overview_trend.py        # [成员 A] 生成 courses.json 与 overview_trend.json
+│   ├── 03_gen_behavior_scatter.py      # [成员 C] 生成四象限散点图快照 JSON
+│   └── make_preview.py                 # [成员 C] 独立散点图本地预览页生成脚本
+├── public/data/
+│   ├── courses.json                    # [成员 A] 全局课程班次元数据与周范围
+│   ├── FFF_2014J/
+│   │   ├── overview_trend.json         # [成员 A] 38 周 KPI 与点击/退课趋势
+│   │   └── behavior_scatter.json       # [成员 C] 11 个关键周四象限快照 (1.76 MB)
+│   ├── BBB_2014J/overview_trend.json   # [成员 A] 备选班次时序数据
+│   └── CCC_2014J/overview_trend.json   # [成员 A] 备选班次时序数据
+├── src/
+│   ├── main.js                         # 引入 variables.css/global.css 并全局注册 oulad-dark 主题
+│   ├── App.vue                         # 3-4-3 大屏主布局与模块挂载
+│   ├── stores/dashboard.js             # Pinia 全局状态与 JSON 缓存拉取器
+│   ├── assets/echarts-theme.json       # [成员 C] 全组统一 ECharts 深色主题
+│   ├── styles/
+│   │   ├── variables.css               # [成员 C] 与主题同源的语义色标/字体 CSS 变量
+│   │   └── global.css                  # [成员 B] 大屏 3-4-3 栅格与深色背景基础样式
+│   └── components/
+│       ├── PanelCard.vue               # [成员 B] 统一卡片外框与加载遮罩容器
+│       ├── TopHeader.vue               # [成员 A] 班次切换、当前周与学生锁定徽标
+│       ├── KpiCards.vue                # [成员 A] 四项核心督学指标卡片组
+│       ├── WeeklyTrendChart.vue        # [成员 A] 周度点击量面积图与退课双轴图 + DDL 标线
+│       ├── WeekTimeline.vue            # [成员 A] 教学周时间轴（含播放与 3 周步长同步模式）
+│       └── BehaviorScatter.vue         # [成员 C] 班级学情四象限多维散点图
+├── data_raw/                           # [已忽略] OULAD 原始 CSV（严禁入库，线下共享）
+└── data_interim/                       # [已忽略] clean_base/ 与 risk_weekly.csv 中间表
+```
+
+---
+
+## 四、快速启动指南
+
+### 4.1 启动前端大屏（无需原始 CSV）
+
+仓库内已包含预生成的轻量级静态 JSON（`public/data/`），克隆后可直接运行或构建前端项目：
+
+```bash
+# 1. 安装依赖（Node.js >= 18）
+npm install
+
+# 2. 启动本地开发预览服务器（默认 http://localhost:5173）
+npm run dev
+
+# 3. 生产环境打包校验
+npm run build
+```
+
+> 若仅需独立预览成员 C 的四象限散点图，也可运行 `python scripts/make_preview.py` 生成单页预览 HTML。
+
+### 4.2 复现 Python 数据清洗与 JSON 生成
+
+如需从原始 OULAD 数据集重新生成中间表与静态 JSON，请先将 7 份 OULAD 原始 CSV 放入 `data_raw/` 目录（`courses.csv`、`assessments.csv`、`vle.csv`、`studentInfo.csv`、`studentRegistration.csv`、`studentAssessment.csv`、`studentVle.csv`），再依次执行：
+
+```bash
+# 第 1 步：生成统一清洗底座 data_interim/clean_base/（默认 FFF_2014J, BBB_2014J, CCC_2014J）
+python scripts/00_clean_base.py
+
+# 第 2 步：生成课程元数据与周度趋势 JSON（courses.json & overview_trend.json）
+python scripts/01_gen_overview_trend.py
+
+# 第 3 步：生成四象限散点图快照（默认 --step 3，单文件 <= 2MB）
+python scripts/03_gen_behavior_scatter.py --course FFF_2014J --max-mb 2.0
+```
+
+更多关于 `clean_base/` 各表字段契约的细节请查阅 [scripts/README.md](scripts/README.md)。
+
+---
+
+## 五、团队分工与当前进度
+
+| 成员 | 专属分支 | 负责脚本与数据 | 负责前端组件 | 当前仓库进度 |
+| :--- | :--- | :--- | :--- | :--- |
+| **成员 A** | `feat/member-a-trend` | `00_clean_base.py`<br>`01_gen_overview_trend.py`<br>`courses.json` / `overview_trend.json` | `TopHeader.vue`<br>`KpiCards.vue`<br>`WeeklyTrendChart.vue`<br>`WeekTimeline.vue` | **已完成底座清洗、3 班次趋势 JSON 及 4 个前端组件**（`high_risk_count` 待成员 D 风险表落地后重跑对齐） |
+| **成员 B** | `feat/member-b-sankey` | `02_gen_assessment_resource.py`<br>`assessment_resource.json` | 3-4-3 布局骨架、`dashboard.js`<br>`PanelCard.vue`、`AssessmentSankey.vue`<br>`ResourceCompareChart.vue` | **已完成大屏骨架与 Pinia 仓库**；待补充左栏数据脚本与 2 个图表组件 |
+| **成员 C** | `feat/member-c-scatter` | `03_gen_behavior_scatter.py`<br>`behavior_scatter.json` | `echarts-theme.json`、`variables.css`<br>`BehaviorScatter.vue` | **已完成主题规范、散点图脚本与组件**；待 `risk_weekly.csv` 落地后重跑对齐 |
+| **成员 D** | `feat/member-d-risk` | `04_gen_risk_profile.py`<br>`risk_weekly.csv` / `risk_profile.json` | `RiskAlertTable.vue`<br>`StudentRadar.vue` | **待推送**：`risk_weekly.csv` 与右栏 2 个组件尚未入库 |
+
+---
+
+## 六、全组统一视觉与 Tooltip 样式规范（成员 C 维护）
+
+全组六张图共用这一套视觉规范，改色值先在 `src/assets/echarts-theme.json` 与 `src/styles/variables.css` 统一调整，不要在组件里硬编码。
+
+### 6.1 唯一语义色标
 
 | 语义 | 色值 | 用途 |
 | :--- | :--- | :--- |
-| 高危 / 预警 / 流失 | `#FF4D4F` | 风险等级 high、退课流失流向 |
-| 中危 / 迟交 | `#FAAD14` | 风险等级 medium、迟交缺考 |
-| 正常 / 优生 | `#52C41A` | 风险等级 low、及格优秀组 |
+| 高危 / 预警 / 流失 | `#FF4D4F` | 风险等级 `high`、退课流失流向 |
+| 中危 / 迟交 | `#FAAD14` | 风险等级 `medium`、迟交缺考、DDL 标线 |
+| 正常 / 优生 | `#52C41A` | 风险等级 `low`、及格优秀组 |
 | 班级均值 / 主色 | `#1890FF` | 参考线、均值层、主按钮 |
 | 大屏底色 | `#0B1120` | 页面背景 |
-| 卡片背景 | `#151E32` | PanelCard 容器 |
+| 卡片背景 | `#151E32` | `PanelCard` 容器 |
 | 边框 / 网格线 | `#2A3A55` / `#1E2A44` | 卡片描边、坐标轴分割线 |
 
 四象限标签配色：`Q1_标杆` `#52C41A` · `Q2_高潜` `#1890FF` · `Q3_高危` `#FF4D4F` · `Q4_低效` `#FAAD14`
 
-### 1.2 字体与字号层级
+### 6.2 字体与字号层级
 
 ```text
 font-family: 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', sans-serif
@@ -32,22 +182,27 @@ KPI 数字 28px（等宽数字，用 DIN Alternate 优先）
 坐标轴与说明文字 12px · 颜色 #8B98AD
 ```
 
-### 1.3 Tooltip 规范
+### 6.3 Tooltip 规范
 
-- 背景 `#151E32`、描边 `#2A3A55`、圆角 8px、内边距 10×12
+- 背景 `#151E32`、描边 `#2A3A55`、圆角 8px、内边距 `10×12`
 - 正文 12px `#E5E7EB`、行高 20；辅助值用 `#8B98AD`
-- 内容顺序固定：**标题行（学生 ID / 类目）→ 指标行（名称：数值 单位）→ 语义行（风险等级，前面带色点）**
-- 单条 tooltip 不超过 5 行，禁止塞长句
+- 内容顺序固定：**标题行（学生 ID / 周次 / 类目）→ 指标行（名称：数值 单位）→ 语义行（风险等级或考核节点，前面带色点）**
+- 单条 Tooltip 不超过 5 行，禁止塞长句
 
-### 1.4 接入方式
+### 6.4 接入方式
+
+项目已在 `src/main.js` 中按顺序引入 `./styles/variables.css`、`./styles/global.css` 并全局注册 `'oulad-dark'` 主题：
 
 ```js
-// main.js
+// src/main.js
 import * as echarts from 'echarts'
 import theme from './assets/echarts-theme.json'
+import './styles/variables.css'
+import './styles/global.css'
+
 echarts.registerTheme('oulad-dark', theme)
 
-// 任意组件
+// 任意图表组件内
 const chart = echarts.init(dom, 'oulad-dark')
 ```
 
@@ -55,41 +210,39 @@ const chart = echarts.init(dom, 'oulad-dark')
 
 ---
 
-## 二、数据契约的已知约定（联调前必读）
+## 七、核心数据契约与联调备注
 
-1. **四象限散点图的周步长是 3，不是 2。** `FFF_2014J` 共 2170 名学生，按步长 2 输出约 2.9MB，超过任务书约定的 2MB 单文件上限；按步长 3 输出 11 个快照、1.76MB。**成员 A 的时间轴滑块请按 3 拖动**，否则会跳到没有快照的周（前端已做就近回退，但数值会看着"没变"）。
-2. **第 0–2 周没有快照**，因为此时还没有作业截止，全员成绩为 0，四象限会被误判成"标杆"。组件遇到缺省周显示"暂无该周测评数据"，这是 spec 第五节要求的空状态。
-3. **`risk_level` 目前由 `scripts/03_gen_behavior_scatter.py` 兜底计算**（严格按 spec 第 314 行公式）。成员 D 的 `data_interim/risk_weekly.csv` 落地后，重跑脚本会自动改为读取该表，无需改代码。
-4. 学生的 `id` 一律为字符串，与 `risk_profile.json` 的 `alert_list[].id_student` 可直接对齐。
+### 7.1 全局统一口径
 
----
+1. **主键与类型约束**：`id_student` 一律强制转为去空白字符串（避免大整数精度丢失或跨表匹配失效），`id_assessment` 一律使用 `int64`；`clean_base/` 读取时须显式指定 `dtype={"id_student": str}`。
+2. **退课样本与教学周映射**：剔除 `date_unregistration < 0` 的开课前注销无效样本；VLE 与考核周次统一按 `week = clip(floor(date / 7), -2, 35)` 映射（第 36 周及以后的极少数点击并入第 35 周）。
+3. **缺失值与 JSON 合法性**：所有导出 JSON 禁止出现 `NaN`、`Infinity` 或 `null`；缺考成绩统一填 `0` 并标记 `is_missing = 1`，无点击填 `0`。
 
-## 三、成员 C 的产物清单
+### 7.2 散点图步长、空状态与渲染约定
 
-| 产物 | 路径 | 说明 |
-| :--- | :--- | :--- |
-| 数据脚本 | `scripts/03_gen_behavior_scatter.py` | 产出四象限快照，自动适配 A 的底座与 D 的风险表 |
-| 数据文件 | `public/data/FFF_2014J/behavior_scatter.json` | 11 个周快照，含十字参考线与四象限标签 |
-| 组件 | `src/components/BehaviorScatter.vue` | 散点图 + 参考线 + 象限水印 + 点选联动 + 框选缩放 |
-| 主题 | `src/assets/echarts-theme.json` | 全组 ECharts 主题（深色） |
-| 样式变量 | `src/styles/variables.css` | 与主题同源的 CSS 变量 |
-| 本地预览 | `preview/behavior-scatter-preview.html` | 不依赖 B 的框架，双击即可看效果、截图发群 |
+1. **四象限散点图的周步长是 3，不是 2**：`FFF_2014J` 共 2,170 名有效学生，按步长 2 输出约 2.9 MB，超过 2 MB 单文件上限；脚本 `scripts/03_gen_behavior_scatter.py` 默认 `--step 3` 输出 11 个快照（第 3, 6, …, 33 周），体积控制在 1.76 MB。成员 A 的 `WeekTimeline.vue` 已提供**「逐周步长 / 步长 3 周 (散点同步)」**双模式切换（且 `BehaviorScatter.vue` 内置就近不大于当前周的回退逻辑）。
+2. **第 0–2 周空状态约定**：开课前至第 2 周尚未有作业截止，全员成绩为 0（若强行划分会被误判为“标杆”），因此散点图快照从第 3 周起算；当 `currentWeek < 3` 时散点图显示“暂无该周测评数据”，`KpiCards.vue` 对应显示“开课初期 · 尚未出分”。
+3. **`ref_lines.median_clicks` 保持浮点精度**：如 `479.5`（偶数样本时中位数落在两数均值），脚本分象限判定与前端十字参考线使用同一个原始值，组件侧不得再次取整。
+4. **关闭 ECharts `large` 模式**：`large` 走位图快路径会忽略逐点 `symbolSize`（迟交率）与 `itemStyle`（风险色标），散点图已改用 `progressive` 渲染，兼顾 1600+ 散点流畅度与多通道视觉编码。
 
-重新生成数据：
+### 7.3 `risk_weekly.csv` 上下游协同约定
 
-```bash
-python scripts/03_gen_behavior_scatter.py --course FFF_2014J --max-mb 2.0
-python scripts/make_preview.py
-```
+目前成员 D 的 `data_interim/risk_weekly.csv` 尚未提交：
+- `overview_trend.json` 中的 `high_risk_count` 暂以 `0` 占位（卡片区提示“待成员 D 风险表同步”）；
+- `behavior_scatter.json` 中的 `risk_level` 暂由 `03_gen_behavior_scatter.py` 严格按 `data_interface_spec.md` 第 314 行公式兜底计算。
 
-脚本默认 `--step 3`，与上面的交付口径一致；体积守卫仍会在超 2MB 时自动放大步长。
+待成员 D 产出 `data_interim/risk_weekly.csv` 并按约定共享后，成员 A 与成员 C 只需重新运行各自脚本（`python scripts/01_gen_overview_trend.py` 与 `python scripts/03_gen_behavior_scatter.py`），即可在不改任何前端代码的情况下实现全屏风险人数与颜色 100% 对齐。
 
 ---
 
-## 四、数值口径与实现备注（v1.1 · 联调时容易被问到的几处）
+## 八、协作规范与配套文档
 
-1. **`ref_lines.median_clicks` 是浮点数**（如 `479.5`，因为偶数人时中位数会落在两数中间）。脚本的分象限判定和前端画的十字参考线**用的是同一个值**，组件侧不要再取整，否则会出现"点在线上却被算成低投入"的矛盾。
-2. **第 0 周被跳过、第 1–2 周不在快照表里**。原因是没有作业截止时全员成绩为 0，四象限会整体误判成"标杆/高潜"。组件遇到"当前周早于最早快照周"会显示空状态，不会拿第 3 周的数据顶替。
-3. **VLE 的教学周按 `week = floor(date/7)` 截断到 `[-2, 35]`**，与 spec 一致。副作用是第 36 周及以后的点击会并入第 35 周；当前最大快照是第 33 周，不受影响，但如果以后把步长改到能取到第 35 周，需要重新评估这个口径（这条要和成员 A 一起定，不能单方面改）。
-4. **组件关闭了 ECharts 的 `large` 模式**。`large` 走位图快路径，会忽略逐点 `symbolSize` / `itemStyle`，而本图恰恰靠点大小表示迟交率、颜色表示风险等级；1600+ 个点改用 `progressive` 渲染，实测流畅。
-5. **`id_student` 一律字符串、`id_assessment` 一律 int64**，脚本在读入后统一 `normalize_keys()` 转换。成员 A 的 `clean_base` 里 parquet 的键常是 int64，不统一会让点击和成绩静默变成 0。
+- **接口契约**：[data_interface_spec.md](data_interface_spec.md)
+- **详细分工**：[team_task_allocation.md](team_task_allocation.md)
+- **Git 协作指南**：[git_collaboration_guide.md](git_collaboration_guide.md)
+- **清洗脚本说明**：[scripts/README.md](scripts/README.md)
+
+**Git 协作三条铁律**：
+1. 严禁上传 `data_raw/`、`data_interim/` 或任何 `.csv` 原始/中间大文件（已由 `.gitignore` 屏蔽）。
+2. 严禁直接向 `main` 分支 `push`，每人仅在专属 `feat/member-*` 分支开发后通过 Pull Request 合流。
+3. 开工先 `git pull origin main` 同步最新进展，合流推荐保留 Merge Commit 以便队友无冲突拉取。
