@@ -147,10 +147,10 @@ python scripts/03_gen_behavior_scatter.py --course FFF_2014J --max-mb 2.0
 
 | 成员 | 专属分支 | 负责脚本与数据 | 负责前端组件 | 当前仓库进度 |
 | :--- | :--- | :--- | :--- | :--- |
-| **成员 A** | `feat/member-a-trend` | `00_clean_base.py`<br>`01_gen_overview_trend.py`<br>`courses.json` / `overview_trend.json` | `TopHeader.vue`<br>`KpiCards.vue`<br>`WeeklyTrendChart.vue`<br>`WeekTimeline.vue` | **已完成底座清洗、3 班次趋势 JSON 及 4 个前端组件**（`high_risk_count` 待成员 D 风险表落地后重跑对齐） |
+| **成员 A** | `feat/member-a-trend` | `00_clean_base.py`<br>`01_gen_overview_trend.py`<br>`courses.json` / `overview_trend.json` | `TopHeader.vue`<br>`KpiCards.vue`<br>`WeeklyTrendChart.vue`<br>`WeekTimeline.vue` | **已完成全部数据脚本、4 个前端组件及 `FFF_2014J`/`BBB_2014J` 高危人数全量对齐**（`CCC_2014J` 待成员 D 补充后同步） |
 | **成员 B** | `feat/member-b-sankey` | `02_gen_assessment_resource.py`<br>`assessment_resource.json` | 3-4-3 布局骨架、`dashboard.js`<br>`PanelCard.vue`、`AssessmentSankey.vue`<br>`ResourceCompareChart.vue` | **已完成大屏骨架与 Pinia 仓库**；待补充左栏数据脚本与 2 个图表组件 |
-| **成员 C** | `feat/member-c-scatter` | `03_gen_behavior_scatter.py`<br>`behavior_scatter.json` | `echarts-theme.json`、`variables.css`<br>`BehaviorScatter.vue` | **已完成主题规范、散点图脚本与组件**；待 `risk_weekly.csv` 落地后重跑对齐 |
-| **成员 D** | `feat/member-d-risk` | `04_gen_risk_profile.py`<br>`risk_weekly.csv` / `risk_profile.json` | `RiskAlertTable.vue`<br>`StudentRadar.vue` | **待推送**：`risk_weekly.csv` 与右栏 2 个组件尚未入库 |
+| **成员 C** | `feat/member-c-scatter` | `03_gen_behavior_scatter.py`<br>`behavior_scatter.json` | `echarts-theme.json`、`variables.css`<br>`BehaviorScatter.vue` | **已完成主题规范、散点图脚本与组件**；待读取 `risk_weekly.csv` 重跑对齐 |
+| **成员 D** | `feat/member-d` | `04_gen_risk_profile.py`<br>`risk_weekly.csv` / `risk_profile.json` | `RiskAlertTable.vue`<br>`StudentRadar.vue` | **已提交 `04_gen_risk_profile.py`、`risk_profile.json` 及本地 `risk_weekly.csv`**；待补充右栏 2 个前端组件 |
 
 ---
 
@@ -227,11 +227,9 @@ const chart = echarts.init(dom, 'oulad-dark')
 
 ### 7.3 `risk_weekly.csv` 上下游协同约定
 
-目前成员 D 的 `data_interim/risk_weekly.csv` 尚未提交：
-- `overview_trend.json` 中的 `high_risk_count` 暂以 `0` 占位（卡片区提示“待成员 D 风险表同步”）；
-- `behavior_scatter.json` 中的 `risk_level` 暂由 `03_gen_behavior_scatter.py` 严格按 `data_interface_spec.md` 第 314 行公式兜底计算。
-
-待成员 D 产出 `data_interim/risk_weekly.csv` 并按约定共享后，成员 A 与成员 C 只需重新运行各自脚本（`python scripts/01_gen_overview_trend.py` 与 `python scripts/03_gen_behavior_scatter.py`），即可在不改任何前端代码的情况下实现全屏风险人数与颜色 100% 对齐。
+成员 D 已产出 `data_interim/risk_weekly.csv`（覆盖 `FFF_2014J` 与 `BBB_2014J`，共 128,967 行，`-2..35` 全 38 周）：
+- **成员 A**：已重跑 `python scripts/01_gen_overview_trend.py`，`FFF_2014J` 与 `BBB_2014J` 全部 38 周的 `high_risk_count` 已与 `risk_weekly.csv` 完成 100% 对齐（`CCC_2014J` 暂保持 `0` 兜底）。
+- **成员 C**：本地拿到 `data_interim/risk_weekly.csv` 后，重新运行 `python scripts/03_gen_behavior_scatter.py --course FFF_2014J --max-mb 2.0` 即可将散点图 `risk_level` 与成员 D 榜单完全同步，无需修改任何前端代码。
 
 ---
 
