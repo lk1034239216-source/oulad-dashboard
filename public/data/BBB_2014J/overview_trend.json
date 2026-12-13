@@ -71,7 +71,7 @@
       "total_clicks": 58485,
       "new_withdrawn": 193,
       "cumulative_avg_score": 0.0,
-      "high_risk_count": 0
+      "high_risk_count": 41
     },
     {
       "week": 2,
@@ -81,7 +81,7 @@
       "total_clicks": 59139,
       "new_withdrawn": 8,
       "cumulative_avg_score": 53.1,
-      "high_risk_count": 0
+      "high_risk_count": 236
     },
     {
       "week": 3,
@@ -91,7 +91,7 @@
       "total_clicks": 44837,
       "new_withdrawn": 15,
       "cumulative_avg_score": 55.33,
-      "high_risk_count": 0
+      "high_risk_count": 234
     },
     {
       "week": 4,
@@ -101,7 +101,7 @@
       "total_clicks": 51840,
       "new_withdrawn": 5,
       "cumulative_avg_score": 55.6,
-      "high_risk_count": 0
+      "high_risk_count": 301
     },
     {
       "week": 5,
@@ -111,7 +111,7 @@
       "total_clicks": 63039,
       "new_withdrawn": 6,
       "cumulative_avg_score": 55.67,
-      "high_risk_count": 0
+      "high_risk_count": 381
     },
     {
       "week": 6,
@@ -121,7 +121,7 @@
       "total_clicks": 55874,
       "new_withdrawn": 5,
       "cumulative_avg_score": 55.82,
-      "high_risk_count": 0
+      "high_risk_count": 407
     },
     {
       "week": 7,
@@ -131,7 +131,7 @@
       "total_clicks": 43747,
       "new_withdrawn": 21,
       "cumulative_avg_score": 56.41,
-      "high_risk_count": 0
+      "high_risk_count": 176
     },
     {
       "week": 8,
@@ -141,7 +141,7 @@
       "total_clicks": 26857,
       "new_withdrawn": 10,
       "cumulative_avg_score": 59.44,
-      "high_risk_count": 0
+      "high_risk_count": 183
     },
     {
       "week": 9,
@@ -151,7 +151,7 @@
       "total_clicks": 20731,
       "new_withdrawn": 8,
       "cumulative_avg_score": 60.87,
-      "high_risk_count": 0
+      "high_risk_count": 183
     },
     {
       "week": 10,
@@ -161,7 +161,7 @@
       "total_clicks": 7367,
       "new_withdrawn": 7,
       "cumulative_avg_score": 61.49,
-      "high_risk_count": 0
+      "high_risk_count": 189
     },
     {
       "week": 11,
@@ -171,7 +171,7 @@
       "total_clicks": 19216,
       "new_withdrawn": 2,
       "cumulative_avg_score": 61.48,
-      "high_risk_count": 0
+      "high_risk_count": 203
     },
     {
       "week": 12,
@@ -181,7 +181,7 @@
       "total_clicks": 47578,
       "new_withdrawn": 4,
       "cumulative_avg_score": 61.63,
-      "high_risk_count": 0
+      "high_risk_count": 198
     },
     {
       "week": 13,
@@ -191,7 +191,7 @@
       "total_clicks": 70581,
       "new_withdrawn": 6,
       "cumulative_avg_score": 61.84,
-      "high_risk_count": 0
+      "high_risk_count": 203
     },
     {
       "week": 14,
@@ -201,7 +201,7 @@
       "total_clicks": 54727,
       "new_withdrawn": 11,
       "cumulative_avg_score": 61.88,
-      "high_risk_count": 0
+      "high_risk_count": 191
     },
     {
       "week": 15,
@@ -211,7 +211,7 @@
       "total_clicks": 61618,
       "new_withdrawn": 11,
       "cumulative_avg_score": 54.11,
-      "high_risk_count": 0
+      "high_risk_count": 223
     },
     {
       "week": 16,
@@ -221,7 +221,7 @@
       "total_clicks": 49952,
       "new_withdrawn": 6,
       "cumulative_avg_score": 57.02,
-      "high_risk_count": 0
+      "high_risk_count": 225
     },
     {
       "week": 17,
@@ -231,7 +231,7 @@
       "total_clicks": 48725,
       "new_withdrawn": 12,
       "cumulative_avg_score": 58.5,
-      "high_risk_count": 0
+      "high_risk_count": 225
     },
     {
       "week": 18,
@@ -241,7 +241,7 @@
       "total_clicks": 43971,
       "new_withdrawn": 9,
       "cumulative_avg_score": 59.11,
-      "high_risk_count": 0
+      "high_risk_count": 226
     },
     {
       "week": 19,
@@ -251,7 +251,7 @@
       "total_clicks": 54859,
       "new_withdrawn": 7,
       "cumulative_avg_score": 59.39,
-      "high_risk_count": 0
+      "high_risk_count": 235
     },
     {
       "week": 20,
@@ -261,7 +261,7 @@
       "total_clicks": 56491,
       "new_withdrawn": 5,
       "cumulative_avg_score": 59.52,
-      "high_risk_count": 0
+      "high_risk_count": 244
     },
     {
       "week": 21,
@@ -271,7 +271,7 @@
       "total_clicks": 71158,
       "new_withdrawn": 27,
       "cumulative_avg_score": 51.09,
-      "high_risk_count": 0
+      "high_risk_count": 281
     },
     {
       "week": 22,
@@ -281,7 +281,7 @@
       "total_clicks": 38764,
       "new_withdrawn": 16,
       "cumulative_avg_score": 54.6,
-      "high_risk_count": 0
+      "high_risk_count": 271
     },
     {
       "week": 23,
@@ -291,7 +291,7 @@
       "total_clicks": 38156,
       "new_withdrawn": 13,
       "cumulative_avg_score": 56.63,
-      "high_risk_count": 0
+      "high_risk_count": 265
     },
     {
       "week": 24,
@@ -301,7 +301,7 @@
       "total_clicks": 33169,
       "new_withdrawn": 5,
       "cumulative_avg_score": 57.27,
-      "high_risk_count": 0
+      "high_risk_count": 285
     },
     {
       "week": 25,
@@ -311,7 +311,7 @@
       "total_clicks": 30403,
       "new_withdrawn": 4,
       "cumulative_avg_score": 57.47,
-      "high_risk_count": 0
+      "high_risk_count": 301
     },
     {
       "week": 26,
@@ -321,7 +321,7 @@
       "total_clicks": 39492,
       "new_withdrawn": 6,
       "cumulative_avg_score": 57.6,
-      "high_risk_count": 0
+      "high_risk_count": 306
     },
     {
       "week": 27,
@@ -331,7 +331,7 @@
       "total_clicks": 42874,
       "new_withdrawn": 4,
       "cumulative_avg_score": 57.64,
-      "high_risk_count": 0
+      "high_risk_count": 313
     },
     {
       "week": 28,
@@ -341,7 +341,7 @@
       "total_clicks": 62827,
       "new_withdrawn": 11,
       "cumulative_avg_score": 54.96,
-      "high_risk_count": 0
+      "high_risk_count": 309
     },
     {
       "week": 29,
@@ -351,7 +351,7 @@
       "total_clicks": 28569,
       "new_withdrawn": 2,
       "cumulative_avg_score": 56.29,
-      "high_risk_count": 0
+      "high_risk_count": 307
     },
     {
       "week": 30,
@@ -361,7 +361,7 @@
       "total_clicks": 28947,
       "new_withdrawn": 1,
       "cumulative_avg_score": 56.83,
-      "high_risk_count": 0
+      "high_risk_count": 307
     },
     {
       "week": 31,
@@ -371,7 +371,7 @@
       "total_clicks": 27497,
       "new_withdrawn": 0,
       "cumulative_avg_score": 57.02,
-      "high_risk_count": 0
+      "high_risk_count": 316
     },
     {
       "week": 32,
@@ -381,7 +381,7 @@
       "total_clicks": 32992,
       "new_withdrawn": 6,
       "cumulative_avg_score": 57.15,
-      "high_risk_count": 0
+      "high_risk_count": 331
     },
     {
       "week": 33,
@@ -391,7 +391,7 @@
       "total_clicks": 85139,
       "new_withdrawn": 1,
       "cumulative_avg_score": 57.16,
-      "high_risk_count": 0
+      "high_risk_count": 320
     },
     {
       "week": 34,
@@ -401,7 +401,7 @@
       "total_clicks": 4587,
       "new_withdrawn": 0,
       "cumulative_avg_score": 57.16,
-      "high_risk_count": 0
+      "high_risk_count": 326
     },
     {
       "week": 35,
@@ -411,7 +411,7 @@
       "total_clicks": 2871,
       "new_withdrawn": 0,
       "cumulative_avg_score": 28.58,
-      "high_risk_count": 0
+      "high_risk_count": 330
     }
   ]
 }
