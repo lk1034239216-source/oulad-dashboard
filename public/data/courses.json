@@ -1,0 +1,35 @@
+{
+  "default_course": "FFF_2014J",
+  "courses": [
+    {
+      "course_key": "FFF_2014J",
+      "code_module": "FFF",
+      "code_presentation": "2014J",
+      "display_name": "FFF 课程 - 2014秋季班 (STEM核心课)",
+      "total_students": 2170,
+      "min_week": -2,
+      "max_week": 35,
+      "default_week": 16
+    },
+    {
+      "course_key": "BBB_2014J",
+      "code_module": "BBB",
+      "code_presentation": "2014J",
+      "display_name": "BBB 课程 - 2014秋季班 (社科基础课)",
+      "total_students": 2053,
+      "min_week": -2,
+      "max_week": 35,
+      "default_week": 16
+    },
+    {
+      "course_key": "CCC_2014J",
+      "code_module": "CCC",
+      "code_presentation": "2014J",
+      "display_name": "CCC 课程 - 2014秋季班 (计算机STEM课)",
+      "total_students": 2285,
+      "min_week": -2,
+      "max_week": 35,
+      "default_week": 16
+    }
+  ]
+}

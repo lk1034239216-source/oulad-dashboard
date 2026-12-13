@@ -1,0 +1,437 @@
+{
+  "course_key": "CCC_2014J",
+  "ddl_markers": [
+    {
+      "week": 2,
+      "label": "机考测验 (CMA W2)",
+      "weight": 2.0
+    },
+    {
+      "week": 4,
+      "label": "作业1 (TMA1)",
+      "weight": 9.0
+    },
+    {
+      "week": 9,
+      "label": "机考测验 (CMA W9)",
+      "weight": 7.0
+    },
+    {
+      "week": 15,
+      "label": "作业2 (TMA2)",
+      "weight": 22.0
+    },
+    {
+      "week": 20,
+      "label": "机考测验 (CMA W20)",
+      "weight": 8.0
+    },
+    {
+      "week": 22,
+      "label": "作业3 (TMA3)",
+      "weight": 22.0
+    },
+    {
+      "week": 29,
+      "label": "作业4 (TMA4)",
+      "weight": 22.0
+    },
+    {
+      "week": 30,
+      "label": "机考测验 (CMA W30)",
+      "weight": 8.0
+    },
+    {
+      "week": 35,
+      "label": "期末考试 (Exam)",
+      "weight": 100.0
+    },
+    {
+      "week": 35,
+      "label": "期末考试 (Exam)",
+      "weight": 100.0
+    }
+  ],
+  "weekly_series": [
+    {
+      "week": -2,
+      "enrolled_count": 2285,
+      "active_students": 1607,
+      "active_rate": 0.7,
+      "total_clicks": 77595,
+      "new_withdrawn": 0,
+      "cumulative_avg_score": 0.0,
+      "high_risk_count": 0
+    },
+    {
+      "week": -1,
+      "enrolled_count": 2285,
+      "active_students": 1492,
+      "active_rate": 0.65,
+      "total_clicks": 57011,
+      "new_withdrawn": 0,
+      "cumulative_avg_score": 0.0,
+      "high_risk_count": 0
+    },
+    {
+      "week": 0,
+      "enrolled_count": 2262,
+      "active_students": 1781,
+      "active_rate": 0.79,
+      "total_clicks": 137246,
+      "new_withdrawn": 23,
+      "cumulative_avg_score": 0.0,
+      "high_risk_count": 0
+    },
+    {
+      "week": 1,
+      "enrolled_count": 2084,
+      "active_students": 1712,
+      "active_rate": 0.82,
+      "total_clicks": 156986,
+      "new_withdrawn": 178,
+      "cumulative_avg_score": 0.0,
+      "high_risk_count": 0
+    },
+    {
+      "week": 2,
+      "enrolled_count": 2058,
+      "active_students": 1878,
+      "active_rate": 0.91,
+      "total_clicks": 228353,
+      "new_withdrawn": 26,
+      "cumulative_avg_score": 1.1,
+      "high_risk_count": 0
+    },
+    {
+      "week": 3,
+      "enrolled_count": 2023,
+      "active_students": 1601,
+      "active_rate": 0.79,
+      "total_clicks": 90777,
+      "new_withdrawn": 35,
+      "cumulative_avg_score": 68.28,
+      "high_risk_count": 0
+    },
+    {
+      "week": 4,
+      "enrolled_count": 1949,
+      "active_students": 1736,
+      "active_rate": 0.89,
+      "total_clicks": 101601,
+      "new_withdrawn": 74,
+      "cumulative_avg_score": 53.56,
+      "high_risk_count": 0
+    },
+    {
+      "week": 5,
+      "enrolled_count": 1926,
+      "active_students": 1446,
+      "active_rate": 0.75,
+      "total_clicks": 62604,
+      "new_withdrawn": 23,
+      "cumulative_avg_score": 57.28,
+      "high_risk_count": 0
+    },
+    {
+      "week": 6,
+      "enrolled_count": 1908,
+      "active_students": 1273,
+      "active_rate": 0.67,
+      "total_clicks": 60600,
+      "new_withdrawn": 18,
+      "cumulative_avg_score": 59.26,
+      "high_risk_count": 0
+    },
+    {
+      "week": 7,
+      "enrolled_count": 1880,
+      "active_students": 1245,
+      "active_rate": 0.66,
+      "total_clicks": 61094,
+      "new_withdrawn": 28,
+      "cumulative_avg_score": 60.27,
+      "high_risk_count": 0
+    },
+    {
+      "week": 8,
+      "enrolled_count": 1853,
+      "active_students": 1314,
+      "active_rate": 0.71,
+      "total_clicks": 77831,
+      "new_withdrawn": 27,
+      "cumulative_avg_score": 60.74,
+      "high_risk_count": 0
+    },
+    {
+      "week": 9,
+      "enrolled_count": 1822,
+      "active_students": 1553,
+      "active_rate": 0.85,
+      "total_clicks": 160176,
+      "new_withdrawn": 31,
+      "cumulative_avg_score": 62.95,
+      "high_risk_count": 0
+    },
+    {
+      "week": 10,
+      "enrolled_count": 1791,
+      "active_students": 956,
+      "active_rate": 0.53,
+      "total_clicks": 26756,
+      "new_withdrawn": 31,
+      "cumulative_avg_score": 63.63,
+      "high_risk_count": 0
+    },
+    {
+      "week": 11,
+      "enrolled_count": 1783,
+      "active_students": 639,
+      "active_rate": 0.36,
+      "total_clicks": 16424,
+      "new_withdrawn": 8,
+      "cumulative_avg_score": 63.67,
+      "high_risk_count": 0
+    },
+    {
+      "week": 12,
+      "enrolled_count": 1768,
+      "active_students": 839,
+      "active_rate": 0.47,
+      "total_clicks": 24376,
+      "new_withdrawn": 15,
+      "cumulative_avg_score": 63.94,
+      "high_risk_count": 0
+    },
+    {
+      "week": 13,
+      "enrolled_count": 1752,
+      "active_students": 1180,
+      "active_rate": 0.67,
+      "total_clicks": 41590,
+      "new_withdrawn": 16,
+      "cumulative_avg_score": 64.1,
+      "high_risk_count": 0
+    },
+    {
+      "week": 14,
+      "enrolled_count": 1731,
+      "active_students": 1213,
+      "active_rate": 0.7,
+      "total_clicks": 50112,
+      "new_withdrawn": 21,
+      "cumulative_avg_score": 64.26,
+      "high_risk_count": 0
+    },
+    {
+      "week": 15,
+      "enrolled_count": 1691,
+      "active_students": 1354,
+      "active_rate": 0.8,
+      "total_clicks": 77776,
+      "new_withdrawn": 40,
+      "cumulative_avg_score": 51.98,
+      "high_risk_count": 0
+    },
+    {
+      "week": 16,
+      "enrolled_count": 1672,
+      "active_students": 1110,
+      "active_rate": 0.66,
+      "total_clicks": 54498,
+      "new_withdrawn": 19,
+      "cumulative_avg_score": 54.98,
+      "high_risk_count": 0
+    },
+    {
+      "week": 17,
+      "enrolled_count": 1659,
+      "active_students": 1056,
+      "active_rate": 0.64,
+      "total_clicks": 48767,
+      "new_withdrawn": 13,
+      "cumulative_avg_score": 56.09,
+      "high_risk_count": 0
+    },
+    {
+      "week": 18,
+      "enrolled_count": 1645,
+      "active_students": 1009,
+      "active_rate": 0.61,
+      "total_clicks": 45348,
+      "new_withdrawn": 14,
+      "cumulative_avg_score": 56.72,
+      "high_risk_count": 0
+    },
+    {
+      "week": 19,
+      "enrolled_count": 1630,
+      "active_students": 1105,
+      "active_rate": 0.68,
+      "total_clicks": 70000,
+      "new_withdrawn": 15,
+      "cumulative_avg_score": 56.9,
+      "high_risk_count": 0
+    },
+    {
+      "week": 20,
+      "enrolled_count": 1613,
+      "active_students": 1323,
+      "active_rate": 0.82,
+      "total_clicks": 164684,
+      "new_withdrawn": 17,
+      "cumulative_avg_score": 47.73,
+      "high_risk_count": 0
+    },
+    {
+      "week": 21,
+      "enrolled_count": 1598,
+      "active_students": 1136,
+      "active_rate": 0.71,
+      "total_clicks": 47334,
+      "new_withdrawn": 15,
+      "cumulative_avg_score": 57.96,
+      "high_risk_count": 0
+    },
+    {
+      "week": 22,
+      "enrolled_count": 1560,
+      "active_students": 1187,
+      "active_rate": 0.76,
+      "total_clicks": 57005,
+      "new_withdrawn": 38,
+      "cumulative_avg_score": 51.72,
+      "high_risk_count": 0
+    },
+    {
+      "week": 23,
+      "enrolled_count": 1535,
+      "active_students": 1026,
+      "active_rate": 0.67,
+      "total_clicks": 33900,
+      "new_withdrawn": 25,
+      "cumulative_avg_score": 53.77,
+      "high_risk_count": 0
+    },
+    {
+      "week": 24,
+      "enrolled_count": 1516,
+      "active_students": 923,
+      "active_rate": 0.61,
+      "total_clicks": 29054,
+      "new_withdrawn": 19,
+      "cumulative_avg_score": 54.51,
+      "high_risk_count": 0
+    },
+    {
+      "week": 25,
+      "enrolled_count": 1505,
+      "active_students": 849,
+      "active_rate": 0.56,
+      "total_clicks": 29355,
+      "new_withdrawn": 11,
+      "cumulative_avg_score": 55.04,
+      "high_risk_count": 0
+    },
+    {
+      "week": 26,
+      "enrolled_count": 1497,
+      "active_students": 770,
+      "active_rate": 0.51,
+      "total_clicks": 31753,
+      "new_withdrawn": 8,
+      "cumulative_avg_score": 55.16,
+      "high_risk_count": 0
+    },
+    {
+      "week": 27,
+      "enrolled_count": 1490,
+      "active_students": 828,
+      "active_rate": 0.56,
+      "total_clicks": 36969,
+      "new_withdrawn": 7,
+      "cumulative_avg_score": 55.2,
+      "high_risk_count": 0
+    },
+    {
+      "week": 28,
+      "enrolled_count": 1483,
+      "active_students": 986,
+      "active_rate": 0.66,
+      "total_clicks": 45709,
+      "new_withdrawn": 7,
+      "cumulative_avg_score": 55.22,
+      "high_risk_count": 0
+    },
+    {
+      "week": 29,
+      "enrolled_count": 1477,
+      "active_students": 1115,
+      "active_rate": 0.75,
+      "total_clicks": 76456,
+      "new_withdrawn": 6,
+      "cumulative_avg_score": 52.38,
+      "high_risk_count": 0
+    },
+    {
+      "week": 30,
+      "enrolled_count": 1472,
+      "active_students": 1112,
+      "active_rate": 0.76,
+      "total_clicks": 137379,
+      "new_withdrawn": 5,
+      "cumulative_avg_score": 48.87,
+      "high_risk_count": 0
+    },
+    {
+      "week": 31,
+      "enrolled_count": 1467,
+      "active_students": 903,
+      "active_rate": 0.62,
+      "total_clicks": 53812,
+      "new_withdrawn": 5,
+      "cumulative_avg_score": 53.33,
+      "high_risk_count": 0
+    },
+    {
+      "week": 32,
+      "enrolled_count": 1464,
+      "active_students": 812,
+      "active_rate": 0.55,
+      "total_clicks": 70304,
+      "new_withdrawn": 3,
+      "cumulative_avg_score": 53.45,
+      "high_risk_count": 0
+    },
+    {
+      "week": 33,
+      "enrolled_count": 1452,
+      "active_students": 855,
+      "active_rate": 0.59,
+      "total_clicks": 98919,
+      "new_withdrawn": 12,
+      "cumulative_avg_score": 53.65,
+      "high_risk_count": 0
+    },
+    {
+      "week": 34,
+      "enrolled_count": 1449,
+      "active_students": 1093,
+      "active_rate": 0.75,
+      "total_clicks": 126367,
+      "new_withdrawn": 3,
+      "cumulative_avg_score": 53.73,
+      "high_risk_count": 0
+    },
+    {
+      "week": 35,
+      "enrolled_count": 1449,
+      "active_students": 833,
+      "active_rate": 0.57,
+      "total_clicks": 22788,
+      "new_withdrawn": 0,
+      "cumulative_avg_score": 36.24,
+      "high_risk_count": 0
+    }
+  ]
+}

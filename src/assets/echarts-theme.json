@@ -1,0 +1,76 @@
+{
+  "backgroundColor": "#0B1120",
+  "color": ["#1890FF", "#52C41A", "#FAAD14", "#FF4D4F", "#13C2C2", "#A0D911"],
+  "textStyle": {
+    "fontFamily": "'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', sans-serif",
+    "fontSize": 12,
+    "color": "#E5E7EB"
+  },
+  "title": {
+    "textStyle": { "color": "#F0F4FA", "fontSize": 16, "fontWeight": 600 },
+    "subtextStyle": { "color": "#8B98AD", "fontSize": 12 }
+  },
+  "legend": {
+    "textStyle": { "color": "#A9B4C7", "fontSize": 12 },
+    "itemWidth": 10,
+    "itemHeight": 10,
+    "icon": "roundRect"
+  },
+  "tooltip": {
+    "backgroundColor": "#151E32",
+    "borderColor": "#2A3A55",
+    "borderWidth": 1,
+    "padding": [10, 12],
+    "textStyle": { "color": "#E5E7EB", "fontSize": 12, "lineHeight": 20 },
+    "extraCssText": "border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.45);",
+    "axisPointer": {
+      "lineStyle": { "color": "#2A3A55" },
+      "crossStyle": { "color": "#2A3A55" },
+      "label": { "backgroundColor": "#1C2740", "color": "#E5E7EB" }
+    }
+  },
+  "grid": {
+    "left": 56,
+    "right": 24,
+    "top": 48,
+    "bottom": 44,
+    "containLabel": true
+  },
+  "categoryAxis": {
+    "axisLine": { "lineStyle": { "color": "#2A3A55" } },
+    "axisTick": { "show": false },
+    "axisLabel": { "color": "#8B98AD", "fontSize": 12 },
+    "splitLine": { "show": false }
+  },
+  "valueAxis": {
+    "axisLine": { "show": false },
+    "axisTick": { "show": false },
+    "axisLabel": { "color": "#8B98AD", "fontSize": 12 },
+    "splitLine": { "lineStyle": { "color": "#1E2A44", "type": "dashed" } }
+  },
+  "dataZoom": {
+    "textStyle": { "color": "#8B98AD" },
+    "borderColor": "#2A3A55",
+    "fillerColor": "rgba(24,144,255,.12)",
+    "handleStyle": { "color": "#1890FF", "borderColor": "#1890FF" }
+  },
+  "semanticColors": {
+    "high": "#FF4D4F",
+    "medium": "#FAAD14",
+    "low": "#52C41A",
+    "avg": "#1890FF",
+    "background": "#0B1120",
+    "panel": "#151E32",
+    "border": "#2A3A55",
+    "gridLine": "#1E2A44",
+    "textPrimary": "#E5E7EB",
+    "textSecondary": "#A9B4C7",
+    "textMuted": "#8B98AD"
+  },
+  "quadrantColors": {
+    "Q1_标杆": "#52C41A",
+    "Q2_高潜": "#1890FF",
+    "Q3_高危": "#FF4D4F",
+    "Q4_低效": "#FAAD14"
+  }
+}
