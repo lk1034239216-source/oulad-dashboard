@@ -58,12 +58,16 @@ watch(
           <WeekTimeline />
         </PanelCard>
 
-        <BehaviorScatter
-          :course-key="store.selectedCourse"
-          :current-week="store.currentWeek"
-          :selected-student-id="store.selectedStudentId"
-          @update:selected-student-id="store.selectStudent"
-        />
+        <PanelCard title="班级学情四象限分层" note="学习投入 × 测评成绩 · 成员 C">
+          <BehaviorScatter
+            :course-key="store.selectedCourse"
+            :current-week="store.currentWeek"
+            :selected-student-id="store.selectedStudentId"
+            :selected-quadrant="store.selectedQuadrant"
+            @update:selected-student-id="store.selectStudent"
+            @update:selected-quadrant="store.setQuadrant"
+          />
+        </PanelCard>
       </div>
 
       <!-- 右栏 30%：成员 D 靶向督学 -->
