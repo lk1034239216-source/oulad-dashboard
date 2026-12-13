@@ -82,8 +82,12 @@ status: "active"
 │   ├── FFF_2014J/
 │   │   ├── overview_trend.json         # [成员 A] 38 周 KPI 与点击/退课趋势
 │   │   └── behavior_scatter.json       # [成员 C] 11 个关键周四象限快照 (1.76 MB)
-│   ├── BBB_2014J/overview_trend.json   # [成员 A] 备选班次时序数据
-│   └── CCC_2014J/overview_trend.json   # [成员 A] 备选班次时序数据
+│   ├── BBB_2014J/
+│   │   ├── overview_trend.json         # [成员 A] 备选班次时序数据
+│   │   └── behavior_scatter.json       # [成员 C] 11 个关键周四象限快照 (1.77 MB)
+│   └── CCC_2014J/
+│       ├── overview_trend.json         # [成员 A] 备选班次时序数据
+│       └── behavior_scatter.json       # [成员 C] 11 个关键周四象限快照 (1.79 MB)
 ├── src/
 │   ├── main.js                         # 引入 variables.css/global.css 并全局注册 oulad-dark 主题
 │   ├── App.vue                         # 3-4-3 大屏主布局与模块挂载
@@ -135,9 +139,13 @@ python scripts/00_clean_base.py
 # 第 2 步：生成课程元数据与周度趋势 JSON（courses.json & overview_trend.json）
 python scripts/01_gen_overview_trend.py
 
-# 第 3 步：生成四象限散点图快照（默认 --step 3，单文件 <= 2MB）
-python scripts/03_gen_behavior_scatter.py --course FFF_2014J --max-mb 2.0
+# 第 3 步：生成四象限散点图快照（--course ALL 按 courses.json 全量生成，默认 --step 3，单文件 <= 2MB）
+python scripts/03_gen_behavior_scatter.py --course ALL --max-mb 2.0
 ```
+
+> `03_gen_behavior_scatter.py` 优先读取 `clean_base/` 的扁平 CSV（`students_clean.csv`、
+> `student_vle_weekly.csv` 等）与 `data_interim/risk_weekly.csv`；两者缺失时才回退 `data_raw/`
+> 现场复现清洗与风险公式，因此也可单独运行该脚本。
 
 更多关于 `clean_base/` 各表字段契约的细节请查阅 [scripts/README.md](scripts/README.md)。
 
@@ -149,7 +157,7 @@ python scripts/03_gen_behavior_scatter.py --course FFF_2014J --max-mb 2.0
 | :--- | :--- | :--- | :--- | :--- |
 | **成员 A** | `feat/member-a-trend` | `00_clean_base.py`<br>`01_gen_overview_trend.py`<br>`courses.json` / `overview_trend.json` | `TopHeader.vue`<br>`KpiCards.vue`<br>`WeeklyTrendChart.vue`<br>`WeekTimeline.vue` | **已完成全部数据脚本、4 个前端组件及 `FFF_2014J`/`BBB_2014J` 高危人数全量对齐**（`CCC_2014J` 待成员 D 补充后同步） |
 | **成员 B** | `feat/member-b-sankey` | `02_gen_assessment_resource.py`<br>`assessment_resource.json` | 3-4-3 布局骨架、`dashboard.js`<br>`PanelCard.vue`、`AssessmentSankey.vue`<br>`ResourceCompareChart.vue` | **已完成大屏骨架与 Pinia 仓库**；待补充左栏数据脚本与 2 个图表组件 |
-| **成员 C** | `feat/member-c-scatter` | `03_gen_behavior_scatter.py`<br>`behavior_scatter.json` | `echarts-theme.json`、`variables.css`<br>`BehaviorScatter.vue` | **已完成主题规范、散点图脚本与组件**；待读取 `risk_weekly.csv` 重跑对齐 |
+| **成员 C** | `feat/member-c-scatter` | `03_gen_behavior_scatter.py`<br>`behavior_scatter.json` | `echarts-theme.json`、`variables.css`<br>`BehaviorScatter.vue` | **已完成三班次快照（`--course ALL`）、脚本双源归一化与组件接入中栏**；`FFF`/`BBB` 的 `risk_level` 已与成员 D 的 `risk_weekly.csv` 对齐，`CCC` 暂无 D 表、回退内置公式 |
 | **成员 D** | `feat/member-d` | `04_gen_risk_profile.py`<br>`risk_weekly.csv` / `risk_profile.json` | `RiskAlertTable.vue`<br>`StudentRadar.vue` | **已提交 `04_gen_risk_profile.py`、`risk_profile.json` 及本地 `risk_weekly.csv`**；待补充右栏 2 个前端组件 |
 
 ---
@@ -224,12 +232,13 @@ const chart = echarts.init(dom, 'oulad-dark')
 2. **第 0–2 周空状态约定**：开课前至第 2 周尚未有作业截止，全员成绩为 0（若强行划分会被误判为“标杆”），因此散点图快照从第 3 周起算；当 `currentWeek < 3` 时散点图显示“暂无该周测评数据”，`KpiCards.vue` 对应显示“开课初期 · 尚未出分”。
 3. **`ref_lines.median_clicks` 保持浮点精度**：如 `479.5`（偶数样本时中位数落在两数均值），脚本分象限判定与前端十字参考线使用同一个原始值，组件侧不得再次取整。
 4. **关闭 ECharts `large` 模式**：`large` 走位图快路径会忽略逐点 `symbolSize`（迟交率）与 `itemStyle`（风险色标），散点图已改用 `progressive` 渲染，兼顾 1600+ 散点流畅度与多通道视觉编码。
+5. **象限筛选与状态复位**：点击组件右上 `Q1`~`Q4` 胶囊或图中象限水印可聚焦该类学生（其余象限降至 0.06 透明度），选中状态写入 `store.selectedQuadrant`，供右栏联动；切换班次/周次时组件内部会 `dispose` 旧实例并重建，空状态不保留上一周的头部统计。
 
 ### 7.3 `risk_weekly.csv` 上下游协同约定
 
 成员 D 已产出 `data_interim/risk_weekly.csv`（覆盖 `FFF_2014J` 与 `BBB_2014J`，共 128,967 行，`-2..35` 全 38 周）：
 - **成员 A**：已重跑 `python scripts/01_gen_overview_trend.py`，`FFF_2014J` 与 `BBB_2014J` 全部 38 周的 `high_risk_count` 已与 `risk_weekly.csv` 完成 100% 对齐（`CCC_2014J` 暂保持 `0` 兜底）。
-- **成员 C**：本地拿到 `data_interim/risk_weekly.csv` 后，重新运行 `python scripts/03_gen_behavior_scatter.py --course FFF_2014J --max-mb 2.0` 即可将散点图 `risk_level` 与成员 D 榜单完全同步，无需修改任何前端代码。
+- **成员 C**：已按此约定重跑，`FFF_2014J` / `BBB_2014J` 的散点图 `risk_level` 与成员 D 榜单一致（第 15 周 FFF 1667 人、BBB 1691 人）；`CCC_2014J` 因 D 表未覆盖，暂回退 README 第 7.1 节的内置风险公式，待 D 补齐后重跑即可自动切换，无需改前端。
 
 ---
 
