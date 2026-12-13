@@ -204,6 +204,8 @@ function buildOption() {
 
 function initOrRender() {
   if (!weeklySeries.value.length || !chartEl.value) return
+  // 容器隐藏时量不到尺寸，等 ResizeObserver 回调里再来一次
+  if (!chartEl.value.clientHeight) return
   ensureTheme()
   if (!chart) {
     chart = echarts.init(chartEl.value, 'oulad-dark')
@@ -221,7 +223,11 @@ function initOrRender() {
 onMounted(async () => {
   await nextTick()
   if (chartEl.value && typeof ResizeObserver !== 'undefined') {
-    resizeObserver = new ResizeObserver(() => chart?.resize())
+    // 尺寸变化时重画，兼顾「从加载态切换为图表」时容器刚出现的场景
+    resizeObserver = new ResizeObserver(() => {
+      if (!chartEl.value?.clientHeight) return
+      initOrRender()
+    })
     resizeObserver.observe(chartEl.value)
   }
   initOrRender()
@@ -250,7 +256,8 @@ watch(
     <div v-else-if="!weeklySeries.length" class="trend-empty">
       {{ store.overviewLoading ? '正在加载周度时序数据…' : '暂无该课程周度趋势数据' }}
     </div>
-    <div v-else ref="chartEl" class="trend-chart" />
+    <!-- 容器常驻只切显隐：用 v-else 会销毁 DOM，切换班次后 ECharts 实例就失联了 -->
+    <div ref="chartEl" v-show="!store.overviewError && weeklySeries.length" class="trend-chart" />
   </div>
 </template>
 

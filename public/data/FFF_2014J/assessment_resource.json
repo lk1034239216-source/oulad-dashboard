@@ -1,0 +1,199 @@
+{
+  "course_key": "FFF_2014J",
+  "generated_at": "2026-12-13 18:40:02",
+  "student_total": 2170,
+  "final_result_counts": {
+    "Pass": 859,
+    "Withdrawn": 660,
+    "Fail": 393,
+    "Distinction": 258
+  },
+  "sankey": {
+    "root": "初始注册",
+    "assessment_nodes": [
+      {
+        "label": "TMA·W3",
+        "assessment_id": "34899",
+        "due_week": 3
+      },
+      {
+        "label": "TMA·W19",
+        "assessment_id": "34902",
+        "due_week": 19
+      },
+      {
+        "label": "CMA·W34",
+        "assessment_id": "34904",
+        "due_week": 34
+      }
+    ],
+    "states": [
+      "正常推进",
+      "迟交或缺考",
+      "已退课"
+    ],
+    "nodes": [
+      {
+        "name": "初始注册"
+      },
+      {
+        "name": "TMA·W3-正常推进"
+      },
+      {
+        "name": "TMA·W3-迟交或缺考"
+      },
+      {
+        "name": "TMA·W3-已退课"
+      },
+      {
+        "name": "TMA·W19-正常推进"
+      },
+      {
+        "name": "TMA·W19-迟交或缺考"
+      },
+      {
+        "name": "TMA·W19-已退课"
+      },
+      {
+        "name": "CMA·W34-正常推进"
+      },
+      {
+        "name": "CMA·W34-迟交或缺考"
+      },
+      {
+        "name": "CMA·W34-已退课"
+      }
+    ],
+    "links": [
+      {
+        "source": "初始注册",
+        "target": "TMA·W3-正常推进",
+        "value": 1583
+      },
+      {
+        "source": "TMA·W3-正常推进",
+        "target": "TMA·W19-正常推进",
+        "value": 1013
+      },
+      {
+        "source": "TMA·W19-正常推进",
+        "target": "CMA·W34-正常推进",
+        "value": 1006
+      },
+      {
+        "source": "TMA·W19-已退课",
+        "target": "CMA·W34-已退课",
+        "value": 540
+      },
+      {
+        "source": "TMA·W3-正常推进",
+        "target": "TMA·W19-迟交或缺考",
+        "value": 413
+      },
+      {
+        "source": "TMA·W19-迟交或缺考",
+        "target": "CMA·W34-正常推进",
+        "value": 306
+      },
+      {
+        "source": "TMA·W3-已退课",
+        "target": "TMA·W19-已退课",
+        "value": 301
+      },
+      {
+        "source": "初始注册",
+        "target": "TMA·W3-已退课",
+        "value": 301
+      },
+      {
+        "source": "初始注册",
+        "target": "TMA·W3-迟交或缺考",
+        "value": 286
+      },
+      {
+        "source": "TMA·W19-迟交或缺考",
+        "target": "CMA·W34-迟交或缺考",
+        "value": 204
+      },
+      {
+        "source": "TMA·W3-迟交或缺考",
+        "target": "TMA·W19-迟交或缺考",
+        "value": 171
+      },
+      {
+        "source": "TMA·W3-正常推进",
+        "target": "TMA·W19-已退课",
+        "value": 157
+      },
+      {
+        "source": "TMA·W3-迟交或缺考",
+        "target": "TMA·W19-已退课",
+        "value": 82
+      },
+      {
+        "source": "TMA·W19-迟交或缺考",
+        "target": "CMA·W34-已退课",
+        "value": 74
+      },
+      {
+        "source": "TMA·W3-迟交或缺考",
+        "target": "TMA·W19-正常推进",
+        "value": 33
+      },
+      {
+        "source": "TMA·W19-正常推进",
+        "target": "CMA·W34-已退课",
+        "value": 22
+      },
+      {
+        "source": "TMA·W19-正常推进",
+        "target": "CMA·W34-迟交或缺考",
+        "value": 18
+      }
+    ]
+  },
+  "resource_comparison": [
+    {
+      "activity_type": "oucontent",
+      "label": "核心课件",
+      "pass_avg_clicks": 1546.7,
+      "fail_avg_clicks": 275.11,
+      "ratio": 5.62
+    },
+    {
+      "activity_type": "forumng",
+      "label": "讨论论坛",
+      "pass_avg_clicks": 515.71,
+      "fail_avg_clicks": 108.2,
+      "ratio": 4.77
+    },
+    {
+      "activity_type": "quiz",
+      "label": "在线测验",
+      "pass_avg_clicks": 898.8,
+      "fail_avg_clicks": 148.24,
+      "ratio": 6.06
+    },
+    {
+      "activity_type": "subpage",
+      "label": "子页面导航",
+      "pass_avg_clicks": 341.17,
+      "fail_avg_clicks": 85.98,
+      "ratio": 3.97
+    },
+    {
+      "activity_type": "url",
+      "label": "外部链接",
+      "pass_avg_clicks": 35.98,
+      "fail_avg_clicks": 7.72,
+      "ratio": 4.66
+    },
+    {
+      "activity_type": "resource",
+      "label": "补充资料",
+      "pass_avg_clicks": 43.86,
+      "fail_avg_clicks": 15.92,
+      "ratio": 2.76
+    }
+  ]
+}

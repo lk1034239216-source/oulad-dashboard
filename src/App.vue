@@ -7,6 +7,8 @@ import KpiCards from './components/KpiCards.vue'
 import WeeklyTrendChart from './components/WeeklyTrendChart.vue'
 import WeekTimeline from './components/WeekTimeline.vue'
 import BehaviorScatter from './components/BehaviorScatter.vue'
+import AssessmentSankey from './components/AssessmentSankey.vue'
+import ResourceCompareChart from './components/ResourceCompareChart.vue'
 
 const store = useDashboardStore()
 
@@ -31,16 +33,10 @@ watch(
       <!-- 左栏 30%：成员 B 教学瓶颈诊断 -->
       <div class="dash-col">
         <PanelCard title="考核节点流失路径" note="桑基图 · 成员 B" class="flex-3">
-          <div class="placeholder">
-            <strong>AssessmentSankey.vue</strong>
-            <span>开课 → TMA1 → TMA2 → 期末，状态流转</span>
-          </div>
+          <AssessmentSankey :course-key="store.selectedCourse" />
         </PanelCard>
         <PanelCard title="优生 vs 困难生资源使用对比" note="成员 B" class="flex-2">
-          <div class="placeholder">
-            <strong>ResourceCompareChart.vue</strong>
-            <span>六大类 VLE 资源生均点击对比</span>
-          </div>
+          <ResourceCompareChart :course-key="store.selectedCourse" />
         </PanelCard>
       </div>
 

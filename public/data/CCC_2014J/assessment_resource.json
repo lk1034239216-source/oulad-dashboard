@@ -1,0 +1,199 @@
+{
+  "course_key": "CCC_2014J",
+  "generated_at": "2026-12-13 18:40:01",
+  "student_total": 2285,
+  "final_result_counts": {
+    "Withdrawn": 864,
+    "Pass": 709,
+    "Fail": 406,
+    "Distinction": 306
+  },
+  "sankey": {
+    "root": "初始注册",
+    "assessment_nodes": [
+      {
+        "label": "CMA·W2",
+        "assessment_id": "24295",
+        "due_week": 2
+      },
+      {
+        "label": "CMA·W20",
+        "assessment_id": "24297",
+        "due_week": 20
+      },
+      {
+        "label": "Exam·W35",
+        "assessment_id": "24299",
+        "due_week": 35
+      }
+    ],
+    "states": [
+      "正常推进",
+      "迟交或缺考",
+      "已退课"
+    ],
+    "nodes": [
+      {
+        "name": "初始注册"
+      },
+      {
+        "name": "CMA·W2-正常推进"
+      },
+      {
+        "name": "CMA·W2-迟交或缺考"
+      },
+      {
+        "name": "CMA·W2-已退课"
+      },
+      {
+        "name": "CMA·W20-正常推进"
+      },
+      {
+        "name": "CMA·W20-迟交或缺考"
+      },
+      {
+        "name": "CMA·W20-已退课"
+      },
+      {
+        "name": "Exam·W35-正常推进"
+      },
+      {
+        "name": "Exam·W35-迟交或缺考"
+      },
+      {
+        "name": "Exam·W35-已退课"
+      }
+    ],
+    "links": [
+      {
+        "source": "初始注册",
+        "target": "CMA·W2-正常推进",
+        "value": 1855
+      },
+      {
+        "source": "CMA·W2-正常推进",
+        "target": "CMA·W20-正常推进",
+        "value": 1270
+      },
+      {
+        "source": "CMA·W20-正常推进",
+        "target": "Exam·W35-正常推进",
+        "value": 1127
+      },
+      {
+        "source": "CMA·W20-已退课",
+        "target": "Exam·W35-已退课",
+        "value": 665
+      },
+      {
+        "source": "CMA·W2-正常推进",
+        "target": "CMA·W20-已退课",
+        "value": 362
+      },
+      {
+        "source": "CMA·W2-正常推进",
+        "target": "CMA·W20-迟交或缺考",
+        "value": 223
+      },
+      {
+        "source": "CMA·W2-已退课",
+        "target": "CMA·W20-已退课",
+        "value": 215
+      },
+      {
+        "source": "初始注册",
+        "target": "CMA·W2-已退课",
+        "value": 215
+      },
+      {
+        "source": "初始注册",
+        "target": "CMA·W2-迟交或缺考",
+        "value": 215
+      },
+      {
+        "source": "CMA·W20-迟交或缺考",
+        "target": "Exam·W35-迟交或缺考",
+        "value": 211
+      },
+      {
+        "source": "CMA·W20-正常推进",
+        "target": "Exam·W35-已退课",
+        "value": 102
+      },
+      {
+        "source": "CMA·W2-迟交或缺考",
+        "target": "CMA·W20-迟交或缺考",
+        "value": 97
+      },
+      {
+        "source": "CMA·W2-迟交或缺考",
+        "target": "CMA·W20-已退课",
+        "value": 88
+      },
+      {
+        "source": "CMA·W20-正常推进",
+        "target": "Exam·W35-迟交或缺考",
+        "value": 71
+      },
+      {
+        "source": "CMA·W20-迟交或缺考",
+        "target": "Exam·W35-已退课",
+        "value": 69
+      },
+      {
+        "source": "CMA·W20-迟交或缺考",
+        "target": "Exam·W35-正常推进",
+        "value": 40
+      },
+      {
+        "source": "CMA·W2-迟交或缺考",
+        "target": "CMA·W20-正常推进",
+        "value": 30
+      }
+    ]
+  },
+  "resource_comparison": [
+    {
+      "activity_type": "oucontent",
+      "label": "核心课件",
+      "pass_avg_clicks": 208.16,
+      "fail_avg_clicks": 76.83,
+      "ratio": 2.71
+    },
+    {
+      "activity_type": "forumng",
+      "label": "讨论论坛",
+      "pass_avg_clicks": 313.07,
+      "fail_avg_clicks": 54.67,
+      "ratio": 5.73
+    },
+    {
+      "activity_type": "quiz",
+      "label": "在线测验",
+      "pass_avg_clicks": 995.33,
+      "fail_avg_clicks": 233.35,
+      "ratio": 4.27
+    },
+    {
+      "activity_type": "subpage",
+      "label": "子页面导航",
+      "pass_avg_clicks": 136.1,
+      "fail_avg_clicks": 39.15,
+      "ratio": 3.48
+    },
+    {
+      "activity_type": "url",
+      "label": "外部链接",
+      "pass_avg_clicks": 11.86,
+      "fail_avg_clicks": 3.81,
+      "ratio": 3.11
+    },
+    {
+      "activity_type": "resource",
+      "label": "补充资料",
+      "pass_avg_clicks": 92.88,
+      "fail_avg_clicks": 28.43,
+      "ratio": 3.27
+    }
+  ]
+}

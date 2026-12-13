@@ -1,0 +1,199 @@
+{
+  "course_key": "BBB_2014J",
+  "generated_at": "2026-12-13 18:40:00",
+  "student_total": 2053,
+  "final_result_counts": {
+    "Pass": 972,
+    "Withdrawn": 510,
+    "Fail": 391,
+    "Distinction": 180
+  },
+  "sankey": {
+    "root": "初始注册",
+    "assessment_nodes": [
+      {
+        "label": "TMA·W2",
+        "assessment_id": "15020",
+        "due_week": 2
+      },
+      {
+        "label": "TMA·W15",
+        "assessment_id": "15022",
+        "due_week": 15
+      },
+      {
+        "label": "TMA·W28",
+        "assessment_id": "15024",
+        "due_week": 28
+      }
+    ],
+    "states": [
+      "正常推进",
+      "迟交或缺考",
+      "已退课"
+    ],
+    "nodes": [
+      {
+        "name": "初始注册"
+      },
+      {
+        "name": "TMA·W2-正常推进"
+      },
+      {
+        "name": "TMA·W2-迟交或缺考"
+      },
+      {
+        "name": "TMA·W2-已退课"
+      },
+      {
+        "name": "TMA·W15-正常推进"
+      },
+      {
+        "name": "TMA·W15-迟交或缺考"
+      },
+      {
+        "name": "TMA·W15-已退课"
+      },
+      {
+        "name": "TMA·W28-正常推进"
+      },
+      {
+        "name": "TMA·W28-迟交或缺考"
+      },
+      {
+        "name": "TMA·W28-已退课"
+      }
+    ],
+    "links": [
+      {
+        "source": "初始注册",
+        "target": "TMA·W2-正常推进",
+        "value": 1610
+      },
+      {
+        "source": "TMA·W2-正常推进",
+        "target": "TMA·W15-正常推进",
+        "value": 1198
+      },
+      {
+        "source": "TMA·W15-正常推进",
+        "target": "TMA·W28-正常推进",
+        "value": 981
+      },
+      {
+        "source": "TMA·W15-已退课",
+        "target": "TMA·W28-已退课",
+        "value": 357
+      },
+      {
+        "source": "TMA·W2-正常推进",
+        "target": "TMA·W15-迟交或缺考",
+        "value": 338
+      },
+      {
+        "source": "TMA·W15-迟交或缺考",
+        "target": "TMA·W28-迟交或缺考",
+        "value": 274
+      },
+      {
+        "source": "TMA·W2-已退课",
+        "target": "TMA·W15-已退课",
+        "value": 246
+      },
+      {
+        "source": "初始注册",
+        "target": "TMA·W2-已退课",
+        "value": 246
+      },
+      {
+        "source": "TMA·W15-正常推进",
+        "target": "TMA·W28-迟交或缺考",
+        "value": 207
+      },
+      {
+        "source": "初始注册",
+        "target": "TMA·W2-迟交或缺考",
+        "value": 197
+      },
+      {
+        "source": "TMA·W2-迟交或缺考",
+        "target": "TMA·W15-迟交或缺考",
+        "value": 111
+      },
+      {
+        "source": "TMA·W15-迟交或缺考",
+        "target": "TMA·W28-正常推进",
+        "value": 109
+      },
+      {
+        "source": "TMA·W2-正常推进",
+        "target": "TMA·W15-已退课",
+        "value": 74
+      },
+      {
+        "source": "TMA·W15-迟交或缺考",
+        "target": "TMA·W28-已退课",
+        "value": 66
+      },
+      {
+        "source": "TMA·W15-正常推进",
+        "target": "TMA·W28-已退课",
+        "value": 59
+      },
+      {
+        "source": "TMA·W2-迟交或缺考",
+        "target": "TMA·W15-正常推进",
+        "value": 49
+      },
+      {
+        "source": "TMA·W2-迟交或缺考",
+        "target": "TMA·W15-已退课",
+        "value": 37
+      }
+    ]
+  },
+  "resource_comparison": [
+    {
+      "activity_type": "oucontent",
+      "label": "核心课件",
+      "pass_avg_clicks": 651.24,
+      "fail_avg_clicks": 118.28,
+      "ratio": 5.51
+    },
+    {
+      "activity_type": "forumng",
+      "label": "讨论论坛",
+      "pass_avg_clicks": 144.35,
+      "fail_avg_clicks": 26.38,
+      "ratio": 5.47
+    },
+    {
+      "activity_type": "quiz",
+      "label": "在线测验",
+      "pass_avg_clicks": 124.49,
+      "fail_avg_clicks": 27.47,
+      "ratio": 4.53
+    },
+    {
+      "activity_type": "subpage",
+      "label": "子页面导航",
+      "pass_avg_clicks": 41.15,
+      "fail_avg_clicks": 13.41,
+      "ratio": 3.07
+    },
+    {
+      "activity_type": "url",
+      "label": "外部链接",
+      "pass_avg_clicks": 2.15,
+      "fail_avg_clicks": 1.03,
+      "ratio": 2.09
+    },
+    {
+      "activity_type": "resource",
+      "label": "补充资料",
+      "pass_avg_clicks": 50.99,
+      "fail_avg_clicks": 16.85,
+      "ratio": 3.03
+    }
+  ]
+}
