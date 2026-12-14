@@ -152,18 +152,19 @@ function buildOption(snap) {
   clippedCount.value = rows.filter((r) => r.clicks > axisMax).length
 
   const focus = props.selectedQuadrant
-  /* 中栏这一格只有 ~150px 高、近 2k 个点，点必须小且透，否则整片糊成一色 */
+  const RISK_OPACITY = { high: 0.85, medium: 0.65, low: 0.42 }
+  /* 中栏这一格只有 ~150px-200px 高、近 2k 个点，低危点降低透明度突出高危学生 */
   const points = rows.map((r) => {
     const dimmed = focus && r.quadrant !== focus
     return {
       id: r.id,
       value: [r.clicks, r.score],
-      symbolSize: 3.5 + Math.min(Math.max(r.late_rate, 0), 1) * 11,
+      symbolSize: 3.8 + Math.min(Math.max(r.late_rate, 0), 1) * 10,
       itemStyle: {
         color: RISK_COLOR[r.risk_level] || C.textMuted,
-        opacity: dimmed ? 0.06 : 0.62,
-        borderColor: 'transparent',
-        borderWidth: 0
+        opacity: dimmed ? 0.06 : (RISK_OPACITY[r.risk_level] ?? 0.6),
+        borderColor: dimmed ? 'transparent' : 'rgba(255,255,255,0.8)',
+        borderWidth: dimmed ? 0 : 0.5
       },
       quadrant: r.quadrant,
       lateRate: r.late_rate,
@@ -176,13 +177,14 @@ function buildOption(snap) {
     {
       name: key,
       coord: from,
-      itemStyle: { color: Q_COLOR[key], opacity: focus && focus !== key ? 0.01 : 0.07 },
+      itemStyle: { color: Q_COLOR[key], opacity: focus && focus !== key ? 0.01 : 0.05 },
       label: {
         show: true,
         position: 'inside',
         color: Q_COLOR[key],
         fontSize: 11,
-        opacity: focus && focus !== key ? 0.12 : 0.34,
+        fontWeight: 500,
+        opacity: focus && focus !== key ? 0.14 : 0.55,
         formatter: QUADRANTS.find((q) => q.key === key)?.tag || key
       }
     },
@@ -192,7 +194,7 @@ function buildOption(snap) {
   return {
     backgroundColor: 'transparent',
     animationDuration: 320,
-    grid: { left: 6, right: 12, top: 10, bottom: 4, containLabel: true },
+    grid: { left: 8, right: 14, top: 12, bottom: 4, containLabel: true },
     tooltip: {
       trigger: 'item',
       formatter: (p) => {
@@ -224,7 +226,7 @@ function buildOption(snap) {
         formatter: (v) => (v >= 1000 ? `${+(v / 1000).toFixed(1)}k` : v)
       },
       axisTick: { show: false },
-      splitLine: { lineStyle: { color: C.gridLine, type: 'dashed', opacity: 0.6 } }
+      splitLine: { lineStyle: { color: C.gridLine, type: 'dashed', opacity: 0.8 } }
     },
     yAxis: {
       type: 'value',
@@ -233,7 +235,7 @@ function buildOption(snap) {
       splitNumber: 4,
       axisLabel: { color: C.textMuted, fontSize: 10, hideOverlap: true },
       axisTick: { show: false },
-      splitLine: { lineStyle: { color: C.gridLine, type: 'dashed', opacity: 0.6 } }
+      splitLine: { lineStyle: { color: C.gridLine, type: 'dashed', opacity: 0.8 } }
     },
     dataZoom: [{ type: 'inside', xAxisIndex: 0, filterMode: 'none' }],
     series: [
@@ -248,7 +250,7 @@ function buildOption(snap) {
         progressiveThreshold: 1500,
         emphasis: {
           focus: 'self',
-          itemStyle: { borderColor: '#FFFFFF', borderWidth: 1.5 }
+          itemStyle: { borderColor: '#0F172A', borderWidth: 1.5 }
         },
         markLine: {
           silent: true,
@@ -276,7 +278,7 @@ function buildOption(snap) {
         zlevel: 2,
         rippleEffect: { scale: 3.2, brushType: 'stroke' },
         symbolSize: 12,
-        itemStyle: { color: '#FFFFFF', shadowBlur: 12, shadowColor: 'rgba(255,255,255,.65)' },
+        itemStyle: { color: '#1D4ED8', shadowBlur: 10, shadowColor: 'rgba(37,99,235,0.45)' },
         data: []
       }
     ]
@@ -459,7 +461,7 @@ watch(
 .bs-sub {
   font-size: 11px;
   line-height: 1.2;
-  color: var(--text-muted, #8b98ad);
+  color: var(--text-muted, #64748b);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -500,8 +502,8 @@ watch(
 }
 
 .bs-chip.is-active {
-  color: #0b1120;
-  background: var(--chip, #8b98ad);
+  color: #FFFFFF;
+  background: var(--chip, #64748b);
   font-weight: 600;
   opacity: 1;
 }

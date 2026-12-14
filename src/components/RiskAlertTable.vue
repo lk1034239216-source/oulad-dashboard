@@ -306,11 +306,12 @@ watch([filter, keyword], () => {
 }
 
 .rat__medium {
-  color: var(--risk-medium, #faad14);
+  color: #D97706;
+  font-weight: 500;
 }
 
 .rat__muted {
-  color: var(--text-muted, #8b98ad);
+  color: var(--text-muted, #64748b);
 }
 
 .rat__tools {
@@ -324,9 +325,9 @@ watch([filter, keyword], () => {
 .rat__chip {
   padding: 2px 8px;
   border-radius: 999px;
-  border: 1px solid var(--border-panel, #2a3a55);
-  background: transparent;
-  color: var(--text-secondary, #a9b4c7);
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: var(--text-secondary, #475569);
   font-size: 11px;
   line-height: 18px;
   cursor: pointer;
@@ -334,40 +335,44 @@ watch([filter, keyword], () => {
 }
 
 .rat__chip:hover {
-  border-color: rgba(56, 189, 248, 0.5);
-  color: #e5e7eb;
+  border-color: #2563EB;
+  color: #1D4ED8;
+  background: #F8FAFC;
 }
 
 .rat__chip.is-active {
-  background: rgba(56, 189, 248, 0.16);
-  border-color: rgba(56, 189, 248, 0.6);
-  color: #e5e7eb;
+  background: #EFF6FF;
+  border-color: #93C5FD;
+  color: #1D4ED8;
+  font-weight: 600;
 }
 
 .rat__chip--high.is-active {
-  background: rgba(255, 77, 79, 0.18);
-  border-color: rgba(255, 77, 79, 0.65);
-  color: #ffd7d7;
+  background: #FEF2F2;
+  border-color: #FCA5A5;
+  color: #DC2626;
+  font-weight: 600;
 }
 
 .rat__search {
   width: 86px;
   padding: 2px 8px;
   border-radius: 999px;
-  border: 1px solid var(--border-panel, #2a3a55);
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text-primary, #e5e7eb);
+  border: 1px solid #CBD5E1;
+  background: #F8FAFC;
+  color: var(--text-primary, #0f172a);
   font-size: 11px;
   line-height: 18px;
   outline: none;
 }
 
 .rat__search::placeholder {
-  color: var(--text-muted, #8b98ad);
+  color: var(--text-muted, #64748b);
 }
 
 .rat__search:focus {
-  border-color: rgba(56, 189, 248, 0.6);
+  border-color: #2563EB;
+  background: #FFFFFF;
 }
 
 .rat__head {
@@ -377,8 +382,8 @@ watch([filter, keyword], () => {
   gap: 6px;
   padding: 2px 6px 4px;
   font-size: 11px;
-  color: var(--text-muted, #8b98ad);
-  border-bottom: 1px solid var(--grid-line, #1e2a44);
+  color: var(--text-muted, #64748b);
+  border-bottom: 1px solid #F1F5F9;
 }
 
 .rat__list {
@@ -388,7 +393,7 @@ watch([filter, keyword], () => {
   overflow-x: hidden;
   padding: 2px 2px 6px;
   scrollbar-width: thin;
-  scrollbar-color: rgba(56, 189, 248, 0.35) transparent;
+  scrollbar-color: #CBD5E1 transparent;
 }
 
 .rat__list::-webkit-scrollbar {
@@ -396,7 +401,7 @@ watch([filter, keyword], () => {
 }
 
 .rat__list::-webkit-scrollbar-thumb {
-  background: rgba(56, 189, 248, 0.35);
+  background: #CBD5E1;
   border-radius: 3px;
 }
 
@@ -451,13 +456,13 @@ watch([filter, keyword], () => {
 }
 
 .row:hover {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(255, 255, 255, 0.06);
+  background: #F8FAFC;
+  border-color: #E2E8F0;
 }
 
 .row.is-selected {
-  background: linear-gradient(90deg, rgba(56, 189, 248, 0.18), rgba(56, 189, 248, 0.02));
-  border-color: rgba(56, 189, 248, 0.55);
+  background: #EFF6FF;
+  border-color: #93C5FD;
 }
 
 .row__top {
@@ -477,17 +482,18 @@ watch([filter, keyword], () => {
 .row__tag {
   padding: 0 6px;
   border-radius: 3px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  color: var(--text-secondary, #a9b4c7);
+  background: #F1F5F9;
+  border: 1px solid #E2E8F0;
+  color: var(--text-secondary, #475569);
   font-size: 10px;
   line-height: 16px;
   white-space: nowrap;
 }
 
 .row.is-selected .row__tag {
-  background: rgba(56, 189, 248, 0.12);
-  border-color: rgba(56, 189, 248, 0.28);
+  background: #DBEAFE;
+  border-color: #BFDBFE;
+  color: #1E40AF;
 }
 
 .row__track {
@@ -497,7 +503,7 @@ watch([filter, keyword], () => {
   bottom: 2px;
   height: 2px;
   border-radius: 1px;
-  background: rgba(255, 255, 255, 0.07);
+  background: #E2E8F0;
   overflow: hidden;
 }
 

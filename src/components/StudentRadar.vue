@@ -32,11 +32,11 @@
         完全失联 · 五维均为 0（开课以来零点击、全部缺考）
       </span>
       <template v-else>
-        <span class="srd__gap" :style="{ color: weak.delta < 0 ? '#FF7875' : '#95DE64' }">
+        <span class="srd__gap" :style="{ color: weak.delta < 0 ? '#DC2626' : '#059669' }">
           短板 · {{ weak.name }} {{ weak.value.toFixed(1) }}
           <i>（班 {{ weak.classValue.toFixed(1) }}）</i>
         </span>
-        <span v-if="strong && strong.delta > 0" class="srd__gap" style="color: #95DE64">
+        <span v-if="strong && strong.delta > 0" class="srd__gap" style="color: #059669">
           优势 · {{ strong.name }} {{ strong.value.toFixed(1) }}
         </span>
         <span v-else class="srd__gap srd__gap--flat">五维均未高于班级均值</span>
@@ -189,7 +189,7 @@ function buildOption() {
           }
           const diff = cur - avgV
           const sign = diff >= 0 ? '+' : ''
-          const colorText = diff >= 0 ? '#95DE64' : '#FF7875'
+          const colorText = diff >= 0 ? '#059669' : '#DC2626'
           return `<div>${d.name}：<b>${cur.toFixed(1)}</b> <span style="color:${C.textMuted}">/ 班 ${avgV.toFixed(1)}</span> <span style="color:${colorText}">${sign}${diff.toFixed(1)}</span></div>`
         })
         const title = student.value
@@ -207,7 +207,7 @@ function buildOption() {
       axisLine: { lineStyle: { color: C.gridLine } },
       splitLine: { lineStyle: { color: C.gridLine } },
       splitArea: {
-        areaStyle: { color: ['rgba(255,255,255,0.012)', 'rgba(255,255,255,0.03)'] }
+        areaStyle: { color: ['rgba(241,245,249,0.65)', 'rgba(255,255,255,0.9)'] }
       }
     },
     series

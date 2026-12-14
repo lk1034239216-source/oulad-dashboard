@@ -1,76 +1,76 @@
 {
-  "backgroundColor": "#0B1120",
-  "color": ["#1890FF", "#52C41A", "#FAAD14", "#FF4D4F", "#13C2C2", "#A0D911"],
+  "backgroundColor": "transparent",
+  "color": ["#2563EB", "#10B981", "#F59E0B", "#EF4444", "#0EA5E9", "#8B5CF6"],
   "textStyle": {
-    "fontFamily": "'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', sans-serif",
+    "fontFamily": "'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', system-ui, sans-serif",
     "fontSize": 12,
-    "color": "#E5E7EB"
+    "color": "#334155"
   },
   "title": {
-    "textStyle": { "color": "#F0F4FA", "fontSize": 16, "fontWeight": 600 },
-    "subtextStyle": { "color": "#8B98AD", "fontSize": 12 }
+    "textStyle": { "color": "#0F172A", "fontSize": 15, "fontWeight": 600 },
+    "subtextStyle": { "color": "#64748B", "fontSize": 12 }
   },
   "legend": {
-    "textStyle": { "color": "#A9B4C7", "fontSize": 12 },
+    "textStyle": { "color": "#475569", "fontSize": 12 },
     "itemWidth": 10,
     "itemHeight": 10,
     "icon": "roundRect"
   },
   "tooltip": {
-    "backgroundColor": "#151E32",
-    "borderColor": "#2A3A55",
+    "backgroundColor": "rgba(255, 255, 255, 0.96)",
+    "borderColor": "#E2E8F0",
     "borderWidth": 1,
     "padding": [10, 12],
-    "textStyle": { "color": "#E5E7EB", "fontSize": 12, "lineHeight": 20 },
-    "extraCssText": "border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.45);",
+    "textStyle": { "color": "#0F172A", "fontSize": 12, "lineHeight": 20 },
+    "extraCssText": "border-radius:8px;box-shadow:0 8px 24px rgba(15,23,42,.10);",
     "axisPointer": {
-      "lineStyle": { "color": "#2A3A55" },
-      "crossStyle": { "color": "#2A3A55" },
-      "label": { "backgroundColor": "#1C2740", "color": "#E5E7EB" }
+      "lineStyle": { "color": "#CBD5E1" },
+      "crossStyle": { "color": "#CBD5E1" },
+      "label": { "backgroundColor": "#1E293B", "color": "#FFFFFF" }
     }
   },
   "grid": {
     "left": 56,
     "right": 24,
-    "top": 48,
-    "bottom": 44,
+    "top": 44,
+    "bottom": 40,
     "containLabel": true
   },
   "categoryAxis": {
-    "axisLine": { "lineStyle": { "color": "#2A3A55" } },
+    "axisLine": { "lineStyle": { "color": "#CBD5E1" } },
     "axisTick": { "show": false },
-    "axisLabel": { "color": "#8B98AD", "fontSize": 12 },
+    "axisLabel": { "color": "#64748B", "fontSize": 12 },
     "splitLine": { "show": false }
   },
   "valueAxis": {
     "axisLine": { "show": false },
     "axisTick": { "show": false },
-    "axisLabel": { "color": "#8B98AD", "fontSize": 12 },
-    "splitLine": { "lineStyle": { "color": "#1E2A44", "type": "dashed" } }
+    "axisLabel": { "color": "#64748B", "fontSize": 12 },
+    "splitLine": { "lineStyle": { "color": "#E2E8F0", "type": "dashed" } }
   },
   "dataZoom": {
-    "textStyle": { "color": "#8B98AD" },
-    "borderColor": "#2A3A55",
-    "fillerColor": "rgba(24,144,255,.12)",
-    "handleStyle": { "color": "#1890FF", "borderColor": "#1890FF" }
+    "textStyle": { "color": "#64748B" },
+    "borderColor": "#E2E8F0",
+    "fillerColor": "rgba(37,99,235,.10)",
+    "handleStyle": { "color": "#2563EB", "borderColor": "#2563EB" }
   },
   "semanticColors": {
-    "high": "#FF4D4F",
-    "medium": "#FAAD14",
-    "low": "#52C41A",
-    "avg": "#1890FF",
-    "background": "#0B1120",
-    "panel": "#151E32",
-    "border": "#2A3A55",
-    "gridLine": "#1E2A44",
-    "textPrimary": "#E5E7EB",
-    "textSecondary": "#A9B4C7",
-    "textMuted": "#8B98AD"
+    "high": "#EF4444",
+    "medium": "#F59E0B",
+    "low": "#10B981",
+    "avg": "#2563EB",
+    "background": "#F4F6F9",
+    "panel": "#FFFFFF",
+    "border": "#E2E8F0",
+    "gridLine": "#E2E8F0",
+    "textPrimary": "#0F172A",
+    "textSecondary": "#475569",
+    "textMuted": "#64748B"
   },
   "quadrantColors": {
-    "Q1_标杆": "#52C41A",
-    "Q2_高潜": "#1890FF",
-    "Q3_高危": "#FF4D4F",
-    "Q4_低效": "#FAAD14"
+    "Q1_标杆": "#10B981",
+    "Q2_高潜": "#2563EB",
+    "Q3_高危": "#EF4444",
+    "Q4_低效": "#F59E0B"
   }
 }

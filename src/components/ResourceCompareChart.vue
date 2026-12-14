@@ -104,7 +104,7 @@ function buildOption(data, box) {
     },
     tooltip: {
       trigger: 'axis',
-      axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(24,144,255,0.06)' } },
+      axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(37,99,235,0.05)' } },
       formatter: (params) => {
         if (!params.length) return ''
         const idx = params[0].dataIndex
@@ -162,16 +162,16 @@ function buildOption(data, box) {
         name: '困难组（Fail/Withdrawn）',
         type: 'bar',
         stack: 'compare',
-        barWidth: '52%',
-        itemStyle: { color: FAIL_COLOR, borderRadius: [3, 0, 0, 3] },
+        barWidth: '48%',
+        itemStyle: { color: FAIL_COLOR, borderRadius: [4, 0, 0, 4] },
         data: failValues
       },
       {
         name: '优生组（Pass/Distinction）',
         type: 'bar',
         stack: 'compare',
-        barWidth: '52%',
-        itemStyle: { color: PASS_COLOR, borderRadius: [0, 3, 3, 0] },
+        barWidth: '48%',
+        itemStyle: { color: PASS_COLOR, borderRadius: [0, 4, 4, 0] },
         data: passValues,
         markPoint: {
           symbol: 'circle',
