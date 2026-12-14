@@ -9,6 +9,8 @@ import WeekTimeline from './components/WeekTimeline.vue'
 import BehaviorScatter from './components/BehaviorScatter.vue'
 import AssessmentSankey from './components/AssessmentSankey.vue'
 import ResourceCompareChart from './components/ResourceCompareChart.vue'
+import RiskAlertTable from './components/RiskAlertTable.vue'
+import StudentRadar from './components/StudentRadar.vue'
 
 const store = useDashboardStore()
 
@@ -65,16 +67,19 @@ watch(
       <!-- 右栏 30%：成员 D 靶向督学 -->
       <div class="dash-col">
         <PanelCard title="本周高危学生督学榜单" note="成员 D" class="flex-3">
-          <div class="placeholder">
-            <strong>RiskAlertTable.vue</strong>
-            <span>异常原因标签 · 点击行下钻</span>
-          </div>
+          <RiskAlertTable
+            :course-key="store.selectedCourse"
+            :current-week="store.currentWeek"
+            :selected-student-id="store.selectedStudentId"
+            @update:selected-student-id="store.selectStudent"
+          />
         </PanelCard>
         <PanelCard title="学生 vs 班级均值 五维雷达" note="成员 D" class="flex-2">
-          <div class="placeholder">
-            <strong>StudentRadar.vue</strong>
-            <span>选中学生与班级均值双层对比</span>
-          </div>
+          <StudentRadar
+            :course-key="store.selectedCourse"
+            :current-week="store.currentWeek"
+            :selected-student-id="store.selectedStudentId"
+          />
         </PanelCard>
       </div>
     </main>

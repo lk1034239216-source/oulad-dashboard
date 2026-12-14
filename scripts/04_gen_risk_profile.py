@@ -118,7 +118,12 @@ WEEK_MAX = 35
 DEFAULT_COURSES = ["FFF_2014J"]
 
 # 榜单 / 快照参数
-SNAPSHOT_STEP = 2      # 只输出偶数周快照，与 A 时间轴滑块、C 散点图步长一致
+# 口径取舍：右栏必须与成员 A 的 KPI 严格同周，否则 week 16 时 KPI 显示 214、
+# 右栏却回退到第 15 周的 203，同屏两个"高危"数字立刻穿帮。
+# 因此这里逐周输出（第 3–33 周，31 个快照）。31 × 100 条榜单实测约 1.4MB，
+# 仍在 2MB 上限内；成员 C 的散点图受 2170 人限制只能 3 周一步，属已记录的已知限制。
+SNAPSHOT_STEP = 1      # 快照周步长：逐周
+SNAPSHOT_ANCHOR = 3    # 起始快照周：第 0–2 周尚未出分，按团队约定走空状态
 TOP_N = 100            # 每周榜单条数上限（防 JSON 过大）
 MAX_JSON_MB = 2.0      # 单份 JSON 体积上限
 
@@ -743,7 +748,7 @@ def build_tags(row: pd.Series) -> list[str]:
     if row["due_count"] == 0:
         tags.append("尚未提交任何作业")
     elif row["score_avg"] < 60:
-        tags.append(f"测评均分{row['score_avg']:.0f}<60")
+        tags.append(f"测评均分{int(round(row['score_avg']))}分")
     if row["forum_click"] == 0:
         tags.append("零论坛互动")
     if not tags:
@@ -813,9 +818,16 @@ def build_risk_profile(
     class_avg: dict[int, list[float]],
     step: int,
     top_n: int,
+    anchor: int = SNAPSHOT_ANCHOR,
 ) -> tuple[dict, dict[int, dict[str, int]]]:
-    """组装接口 4 的 risk_profile.json 结构，并顺带返回每周风险分布统计。"""
-    snapshot_weeks = sorted(w for w in table["week"].unique() if int(w) % step == 0)
+    """组装接口 4 的 risk_profile.json 结构，并顺带返回每周风险分布统计。
+
+    快照周次 = anchor + k*step 且 >= anchor，默认即 3, 6, ..., 33，
+    与成员 C 的 behavior_scatter.json 周次集合逐一对齐。
+    """
+    snapshot_weeks = sorted(
+        int(w) for w in table["week"].unique() if int(w) >= anchor and (int(w) - anchor) % step == 0
+    )
 
     snapshots: dict[str, dict] = {}
     stats: dict[int, dict[str, int]] = {}
@@ -855,6 +867,9 @@ def build_risk_profile(
             )
 
         snapshots[str(week)] = {
+            # 额外附加的统计字段（接口规范之外的增量字段，不影响既有约定）：
+            # alert_list 被截断到 Top N，前端表头需要真实的高危/在读人数，不能靠数榜单条数
+            "stats": stats[week],
             "class_avg_radar": class_avg.get(week, [0.0] * len(RADAR_DIMENSIONS)),
             "alert_list": alerts,
         }
@@ -963,7 +978,18 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default="auto",
         help="数据来源：auto=有 clean_base 就用，否则回落原始 CSV；raw=强制原始 CSV；clean=强制成员 A 底座表",
     )
-    parser.add_argument("--step", type=int, default=SNAPSHOT_STEP, help="快照周步长，默认 2（偶数周）")
+    parser.add_argument(
+        "--step",
+        type=int,
+        default=SNAPSHOT_STEP,
+        help="快照周步长，默认 3（与成员 C 散点图一致：第 3,6,…,33 周）",
+    )
+    parser.add_argument(
+        "--anchor",
+        type=int,
+        default=SNAPSHOT_ANCHOR,
+        help="首个快照周，默认 3（第 0–2 周尚未出分，走空状态）",
+    )
     parser.add_argument("--top", type=int, default=TOP_N, help="每周榜单条数，默认 100")
     parser.add_argument("--raw-dir", type=Path, default=DEFAULT_RAW_DIR, help="原始 CSV 目录")
     parser.add_argument("--interim-dir", type=Path, default=DEFAULT_INTERIM_DIR, help="中间表输出目录")
@@ -979,7 +1005,7 @@ def main(argv: list[str] | None = None) -> int:
     log("=" * 78)
     log("成员 D：高危预警建模与个体短板画像")
     log(f"班次：{', '.join(args.courses)}")
-    log(f"数据源：{args.source}    快照步长：{args.step} 周    榜单上限：{args.top} 条")
+    log(f"数据源：{args.source}    快照：第 {args.anchor} 周起、步长 {args.step} 周    榜单上限：{args.top} 条")
     log("=" * 78)
 
     course_meta = load_course_meta(args.raw_dir)
@@ -1009,7 +1035,9 @@ def main(argv: list[str] | None = None) -> int:
         table.insert(0, "course_key", course_key)
         all_frames.append(table)
 
-        payload, stats = build_risk_profile(course_key, table, class_avg, args.step, args.top)
+        payload, stats = build_risk_profile(
+            course_key, table, class_avg, args.step, args.top, args.anchor
+        )
         json_path = dump_json_guarded(payload, args.public_dir / course_key / "risk_profile.json")
 
         report = validate_json(json_path)
@@ -1035,7 +1063,12 @@ def main(argv: list[str] | None = None) -> int:
     log(f"  [OK] 中间表：{csv_path.name} 共 {len(combined):,} 行，字段 course_key/week/id_student/risk_score/risk_level")
 
     # 与成员 A / C 的对齐口径抽查（取快照周第一条榜单学生的原始数据）
-    sample = combined[combined["week"] % args.step == 0].sort_values(
+    snapshot_set = {
+        w
+        for w in combined["week"].unique()
+        if int(w) >= args.anchor and (int(w) - args.anchor) % args.step == 0
+    }
+    sample = combined[combined["week"].isin(snapshot_set)].sort_values(
         ["course_key", "week", "risk_score"], ascending=[True, True, False]
     )
     if not sample.empty:
