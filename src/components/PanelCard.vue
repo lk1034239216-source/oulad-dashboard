@@ -1,7 +1,10 @@
 <script setup>
+import HelpTip from './HelpTip.vue'
+
 defineProps({
   title: { type: String, default: '' },
   note: { type: String, default: '' },
+  help: { type: String, default: '' },
   loading: { type: Boolean, default: false }
 })
 </script>
@@ -10,6 +13,7 @@ defineProps({
   <section class="panel">
     <header class="panel__head">
       <span class="panel__title">{{ title }}</span>
+      <HelpTip v-if="help" :title="title" :text="help" />
       <span v-if="note" class="panel__note">{{ note }}</span>
       <div class="panel__actions">
         <slot name="actions" />
