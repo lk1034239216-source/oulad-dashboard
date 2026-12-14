@@ -85,16 +85,16 @@ status: "active"
 │   │   ├── overview_trend.json         # [成员 A] 38 周 KPI 与点击/退课趋势
 │   │   ├── assessment_resource.json    # [成员 B] 考核节点流失路径与资源对比
 │   │   ├── behavior_scatter.json       # [成员 C] 11 个关键周四象限快照 (1.76 MB)
-│   │   └── risk_profile.json           # [成员 D · feat/member-d] 高危榜单与五维雷达
+│   │   └── risk_profile.json           # [成员 D] 高危榜单与五维雷达
 │   ├── BBB_2014J/
 │   │   ├── overview_trend.json         # [成员 A] 备选班次时序数据
 │   │   ├── assessment_resource.json    # [成员 B] 备选班次考核与资源对比
-│   │   ├── behavior_scatter.json       # [成员 C · feat/member-c-scatter] 四象限快照 (1.77 MB)
-│   │   └── risk_profile.json           # [成员 D · feat/member-d] 备选班次风险画像
+│   │   ├── behavior_scatter.json       # [成员 C] 四象限快照 (1.77 MB)
+│   │   └── risk_profile.json           # [成员 D] 备选班次风险画像
 │   └── CCC_2014J/
 │       ├── overview_trend.json         # [成员 A] 备选班次时序数据
 │       ├── assessment_resource.json    # [成员 B] 备选班次考核与资源对比
-│       └── behavior_scatter.json       # [成员 C · feat/member-c-scatter] 四象限快照 (1.79 MB)
+│       └── behavior_scatter.json       # [成员 C] 四象限快照 (1.79 MB)
 ├── src/
 │   ├── main.js                         # 引入 variables.css/global.css 并全局注册 oulad-dark 主题
 │   ├── App.vue                         # 3-4-3 大屏主布局与模块挂载
@@ -151,11 +151,11 @@ python scripts/01_gen_overview_trend.py
 # 第 3 步：生成考核节点流失与资源对比 JSON（assessment_resource.json）
 python scripts/02_gen_assessment_resource.py
 
-# 第 4 步：生成四象限散点图快照（feat/member-c-scatter 已支持 --course ALL，单文件 <= 2MB）
+# 第 4 步：生成四象限散点图快照（--course ALL 按 courses.json 全量生成，单文件 <= 2MB）
 python scripts/03_gen_behavior_scatter.py --course ALL --max-mb 2.0
 ```
 
-> **说明**：`03_gen_behavior_scatter.py`（`feat/member-c-scatter` 分支最新版）优先读取 `clean_base/` 的扁平 CSV（`students_clean.csv`、`student_vle_weekly.csv` 等）与 `data_interim/risk_weekly.csv`；两者缺失时回退 `data_raw/` 现场复现清洗与风险公式。成员 D 的 `scripts/04_gen_risk_profile.py` 目前位于 `feat/member-d` 分支。
+> **说明**：`03_gen_behavior_scatter.py` 优先读取 `clean_base/` 的扁平 CSV（`students_clean.csv`、`student_vle_weekly.csv` 等）与 `data_interim/risk_weekly.csv`；两者缺失时回退 `data_raw/` 现场复现清洗与风险公式，因此也可单独运行该脚本。
 
 更多关于 `clean_base/` 各表字段契约的细节请查阅 [scripts/README.md](scripts/README.md)。
 
@@ -167,8 +167,8 @@ python scripts/03_gen_behavior_scatter.py --course ALL --max-mb 2.0
 | :--- | :--- | :--- | :--- | :--- |
 | **成员 A** | `feat/member-a-trend` | `00_clean_base.py`<br>`01_gen_overview_trend.py`<br>`courses.json` / `overview_trend.json` | `TopHeader.vue`<br>`KpiCards.vue`<br>`WeeklyTrendChart.vue`<br>`WeekTimeline.vue` | **已合入 `main`**：完成底座清洗、3 班次趋势 JSON（`FFF`/`BBB` 已对齐 `risk_weekly.csv`）及 4 个前端组件；成员 B 顺带修复了 `WeeklyTrendChart.vue` 切班次容器销毁导致的空白问题 |
 | **成员 B** | `feat/member-b-sankey` | `02_gen_assessment_resource.py`<br>`assessment_resource.json` | 3-4-3 布局骨架、`dashboard.js`<br>`PanelCard.vue`、`AssessmentSankey.vue`<br>`ResourceCompareChart.vue` | **已合入 `main`**：完成 3 班次考核节点流失与资源对比 JSON 及左栏 2 个图表组件并接入 `App.vue` |
-| **成员 C** | `feat/member-c-scatter` | `03_gen_behavior_scatter.py`<br>`behavior_scatter.json` | `echarts-theme.json`、`variables.css`<br>`BehaviorScatter.vue` | **初版已合入 `main`；分支待合流 PR**：分支已完成 `--course ALL` 三班次快照（`FFF`/`BBB` 已对齐 `risk_weekly.csv`）、`PanelCard` 接入、象限筛选联动与空状态复位 |
-| **成员 D** | `feat/member-d` | `04_gen_risk_profile.py`<br>`risk_weekly.csv` / `risk_profile.json` | `RiskAlertTable.vue`<br>`StudentRadar.vue` | **分支待补充与合流**：已在 `feat/member-d` 提交 `04_gen_risk_profile.py` 与 `FFF`/`BBB` 的 `risk_profile.json` 并产出本地 `risk_weekly.csv`；**待补**右栏 2 个前端组件（及 `CCC_2014J` 风险数据）并合并至 `main` |
+| **成员 C** | `feat/member-c-scatter` | `03_gen_behavior_scatter.py`<br>`behavior_scatter.json` | `echarts-theme.json`、`variables.css`<br>`BehaviorScatter.vue` | **已合入 `main`**：三班次快照（`--course ALL`）、脚本双源归一化、`PanelCard` 接入、象限筛选联动与空状态复位；`FFF`/`BBB` 的 `risk_level` 已与成员 D 的 `risk_weekly.csv` 对齐，`CCC` 暂无 D 表、回退内置公式 |
+| **成员 D** | `feat/member-d` | `04_gen_risk_profile.py`<br>`risk_weekly.csv` / `risk_profile.json` | `RiskAlertTable.vue`<br>`StudentRadar.vue` | **已合入 `main`**：`FFF`/`BBB` 的 `risk_profile.json` 与右栏 2 个前端组件已就位；**待补** `CCC_2014J` 风险数据 |
 
 ---
 
@@ -242,14 +242,14 @@ const chart = echarts.init(dom, 'oulad-dark')
 2. **第 0–2 周空状态约定**：开课前至第 2 周尚未有作业截止，全员成绩为 0（若强行划分会被误判为“标杆”），因此散点图快照从第 3 周起算；当 `currentWeek < 3` 时散点图显示“暂无该周测评数据”，`KpiCards.vue` 对应显示“开课初期 · 尚未出分”。
 3. **`ref_lines.median_clicks` 保持浮点精度**：如 `479.5`（偶数样本时中位数落在两数均值），脚本分象限判定与前端十字参考线使用同一个原始值（`03_gen_behavior_scatter.py` 保留 1 位小数），组件侧不得再次取整。
 4. **关闭 ECharts `large` 模式**：`large` 走位图快路径会忽略逐点 `symbolSize`（迟交率）与 `itemStyle`（风险色标），散点图已改用 `progressive` 渲染，兼顾 1600+ 散点流畅度与多通道视觉编码。
-5. **象限筛选与状态复位（`feat/member-c-scatter`）**：点击散点图右上 `Q1`~`Q4` 胶囊或图中象限水印可聚焦该类学生（其余象限点降至 `0.06` 透明度），选中状态写入 `store.selectedQuadrant`；切换班次/周次时组件内部统一清理旧实例并重建，空状态不保留上一周头部统计。
+5. **象限筛选与状态复位**：点击散点图右上 `Q1`~`Q4` 胶囊或图中象限水印可聚焦该类学生（其余象限点降至 `0.06` 透明度），选中状态写入 `store.selectedQuadrant`，供右栏联动；切换班次/周次时组件内部统一清理旧实例并重建，空状态不保留上一周头部统计。
 6. **桑基图考核节点选取规则（成员 B）**：`scripts/02_gen_assessment_resource.py` 选取学期首/中/末 3 个有实际提交记录的考核节点（规避 OULAD 期末 `Exam` 无提交明细导致全班被判缺考的问题）；同类型同天重复考核保留提交记录最多的一条；开放窗口机考 `CMA` 的 `is_late` 不可信，仅按提交/缺考区分状态。
 
 ### 7.3 `risk_weekly.csv` 上下游协同约定
 
 成员 D 已产出 `data_interim/risk_weekly.csv`（覆盖 `FFF_2014J` 与 `BBB_2014J`，共 128,967 行，`-2..35` 全 38 周）：
 - **成员 A（已合入 `main`）**：已重跑 `python scripts/01_gen_overview_trend.py`，`FFF_2014J` 与 `BBB_2014J` 全部 38 周的 `high_risk_count` 已与 `risk_weekly.csv` 完成 100% 对齐（`CCC_2014J` 暂保持 `0` 兜底）。
-- **成员 C（已于 `feat/member-c-scatter` 对齐）**：已按约定重跑，`FFF_2014J` / `BBB_2014J` 的散点图 `risk_level` 与成员 D 榜单一致；`CCC_2014J` 因 D 表暂未覆盖，回退内置风险公式，待 D 补齐后重跑即可自动切换。
+- **成员 C（已合入 `main`）**：已按约定重跑，`FFF_2014J` / `BBB_2014J` 的散点图 `risk_level` 与成员 D 榜单一致（第 15 周 FFF 1667 人、BBB 1691 人）；`CCC_2014J` 因 D 表暂未覆盖，回退内置风险公式，待 D 补齐后重跑即可自动切换，无需改前端。
 
 ---
 

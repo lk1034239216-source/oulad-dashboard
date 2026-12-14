@@ -1,11 +1,27 @@
 <template>
   <div class="bs-wrap">
-    <div class="bs-head">
-      <span class="bs-title">班级学情四象限</span>
+    <div class="bs-bar">
       <span class="bs-sub" v-if="activeWeek !== null">
-        第 {{ activeWeek }} 周快照 · 在读 {{ snapshotSize }} 人<span v-if="clippedCount"> · X 轴截断 {{ clippedCount }} 个极值</span>
+        W{{ activeWeek }} 快照 · {{ snapshotSize }} 人<span v-if="clippedCount"> · 截断 {{ clippedCount }}</span>
       </span>
+      <span class="bs-sub bs-sub--muted" v-else>暂无该周数据</span>
+
+      <div class="bs-chips">
+        <button
+          v-for="q in QUADRANTS"
+          :key="q.key"
+          type="button"
+          class="bs-chip"
+          :class="{ 'is-active': selectedQuadrant === q.key }"
+          :style="{ '--chip': q.color }"
+          :title="q.tip"
+          @click="toggleQuadrant(q.key)"
+        >
+          {{ q.tag }}
+        </button>
+      </div>
     </div>
+
     <div class="bs-body">
       <div v-if="state === 'empty'" class="bs-empty">暂无该周测评数据</div>
       <div v-else-if="state === 'error'" class="bs-empty">{{ errorText }}</div>
@@ -23,14 +39,22 @@ const props = defineProps({
   courseKey: { type: String, default: 'FFF_2014J' },
   currentWeek: { type: Number, default: 16 },
   selectedStudentId: { type: String, default: null },
+  selectedQuadrant: { type: String, default: null },
   data: { type: Object, default: null }
 })
 
-const emit = defineEmits(['update:selectedStudentId'])
+const emit = defineEmits(['update:selectedStudentId', 'update:selectedQuadrant'])
 
 const Q_COLOR = theme.quadrantColors
 const C = theme.semanticColors
 const RISK_COLOR = { high: C.high, medium: C.medium, low: C.low }
+
+const QUADRANTS = [
+  { key: 'Q1_标杆', tag: 'Q1', short: 'Q1 标杆', color: Q_COLOR['Q1_标杆'], tip: 'Q1 标杆 · 高投入高分：可作同伴示范' },
+  { key: 'Q2_高潜', tag: 'Q2', short: 'Q2 高潜', color: Q_COLOR['Q2_高潜'], tip: 'Q2 高潜 · 低投入高分：效率型，可提要求' },
+  { key: 'Q3_高危', tag: 'Q3', short: 'Q3 高危', color: Q_COLOR['Q3_高危'], tip: 'Q3 高危 · 低投入低分：优先约谈' },
+  { key: 'Q4_低效', tag: 'Q4', short: 'Q4 低效', color: Q_COLOR['Q4_低效'], tip: 'Q4 低效 · 高投入低分：方法需答疑' }
+]
 
 const chartEl = ref(null)
 const payload = ref(props.data)
@@ -46,7 +70,10 @@ let currentSnapshot = null
 let currentRows = []
 let themeReady = false
 
-/* 主题由 main.js 统一注册；组件侧兜底注册一次，避免 B 的框架未就绪时退化成默认亮色主题 */
+/* 同班次数据在组件卸载后仍复用，避免来回切课程反复拉 1.7MB */
+const payloadCache = new Map()
+
+/* 主题由 main.js 统一注册；组件侧兜底注册一次，避免单独挂载时退化成默认亮色 */
 function ensureTheme() {
   if (themeReady) return
   echarts.registerTheme('oulad-dark', theme)
@@ -84,16 +111,28 @@ function quantile(arr, q) {
     : sorted[base]
 }
 
+function toggleQuadrant(key) {
+  emit('update:selectedQuadrant', props.selectedQuadrant === key ? null : key)
+}
+
 async function loadData() {
   if (props.data) {
     payload.value = props.data
     state.value = 'ready'
     return
   }
+  const key = props.courseKey
+  if (payloadCache.has(key)) {
+    payload.value = payloadCache.get(key)
+    state.value = 'ready'
+    return
+  }
   try {
-    const res = await fetch(`${import.meta.env.BASE_URL}data/${props.courseKey}/behavior_scatter.json`)
+    const res = await fetch(`${import.meta.env.BASE_URL}data/${key}/behavior_scatter.json`)
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    payload.value = await res.json()
+    const json = await res.json()
+    payloadCache.set(key, json)
+    payload.value = json
     state.value = 'ready'
   } catch (err) {
     state.value = 'error'
@@ -112,27 +151,40 @@ function buildOption(snap) {
   const axisMax = Math.max(xMax, median * 1.2)
   clippedCount.value = rows.filter((r) => r.clicks > axisMax).length
 
-  const points = rows.map((r) => ({
-    id: r.id,
-    value: [r.clicks, r.score],
-    symbolSize: 6 + Math.min(Math.max(r.late_rate, 0), 1) * 16,
-    itemStyle: {
-      color: RISK_COLOR[r.risk_level] || C.textMuted,
-      opacity: 0.82,
-      borderColor: 'rgba(255,255,255,.22)',
-      borderWidth: 0.5
-    },
-    quadrant: r.quadrant,
-    lateRate: r.late_rate,
-    riskLevel: r.risk_level
-  }))
+  const focus = props.selectedQuadrant
+  /* 中栏这一格只有 ~150px 高、近 2k 个点，点必须小且透，否则整片糊成一色 */
+  const points = rows.map((r) => {
+    const dimmed = focus && r.quadrant !== focus
+    return {
+      id: r.id,
+      value: [r.clicks, r.score],
+      symbolSize: 3.5 + Math.min(Math.max(r.late_rate, 0), 1) * 11,
+      itemStyle: {
+        color: RISK_COLOR[r.risk_level] || C.textMuted,
+        opacity: dimmed ? 0.06 : 0.62,
+        borderColor: 'transparent',
+        borderWidth: 0
+      },
+      quadrant: r.quadrant,
+      lateRate: r.late_rate,
+      riskLevel: r.risk_level
+    }
+  })
 
-  const area = (name, from, to, labelPos, color) => [
+  /* markArea 每块必须恰好两个坐标；名字直接用象限 key，便于点击回传 */
+  const area = (key, from, to) => [
     {
-      name,
+      name: key,
       coord: from,
-      itemStyle: { color, opacity: 0.04 },
-      label: { show: true, position: labelPos, color, fontSize: 12, opacity: 0.85 }
+      itemStyle: { color: Q_COLOR[key], opacity: focus && focus !== key ? 0.01 : 0.07 },
+      label: {
+        show: true,
+        position: 'inside',
+        color: Q_COLOR[key],
+        fontSize: 11,
+        opacity: focus && focus !== key ? 0.12 : 0.34,
+        formatter: QUADRANTS.find((q) => q.key === key)?.tag || key
+      }
     },
     { coord: to }
   ]
@@ -140,7 +192,7 @@ function buildOption(snap) {
   return {
     backgroundColor: 'transparent',
     animationDuration: 320,
-    grid: { left: 52, right: 28, top: 44, bottom: 40, containLabel: true },
+    grid: { left: 6, right: 12, top: 10, bottom: 4, containLabel: true },
     tooltip: {
       trigger: 'item',
       formatter: (p) => {
@@ -148,7 +200,7 @@ function buildOption(snap) {
         if (!d || !d.id) return ''
         const dot = (c) => `<span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${c};margin-right:6px"></span>`
         const late = Number.isFinite(d.lateRate) ? `${(d.lateRate * 100).toFixed(0)}%` : '—'
-        const quad = d.quadrant || '—'
+        const quad = QUADRANTS.find((q) => q.key === d.quadrant)?.short || '—'
         const level = d.riskLevel || '—'
         return [
           `<div style="font-weight:600;margin-bottom:4px">学生 ${d.id}</div>`,
@@ -160,32 +212,28 @@ function buildOption(snap) {
       }
     },
     legend: { show: false },
-    toolbox: {
-      right: 16,
-      top: 8,
-      iconStyle: { borderColor: C.textMuted },
-      feature: {
-        dataZoom: { yAxisIndex: 'none', title: { zoom: '框选缩放', back: '撤销缩放' } },
-        restore: { title: '还原' }
-      }
-    },
     xAxis: {
       type: 'value',
-      name: '累计点击量',
-      nameTextStyle: { color: C.textMuted, fontSize: 12, padding: [0, 0, 6, 0] },
       min: 0,
       max: axisMax,
-      splitLine: { lineStyle: { color: C.gridLine, type: 'dashed' } },
-      axisLabel: { color: C.textMuted }
+      splitNumber: 4,
+      axisLabel: {
+        color: C.textMuted,
+        fontSize: 10,
+        hideOverlap: true,
+        formatter: (v) => (v >= 1000 ? `${+(v / 1000).toFixed(1)}k` : v)
+      },
+      axisTick: { show: false },
+      splitLine: { lineStyle: { color: C.gridLine, type: 'dashed', opacity: 0.6 } }
     },
     yAxis: {
       type: 'value',
-      name: '测评均分',
-      nameTextStyle: { color: C.textMuted, fontSize: 12, padding: [0, 0, 6, 0] },
       min: 0,
       max: 100,
-      splitLine: { lineStyle: { color: C.gridLine, type: 'dashed' } },
-      axisLabel: { color: C.textMuted }
+      splitNumber: 4,
+      axisLabel: { color: C.textMuted, fontSize: 10, hideOverlap: true },
+      axisTick: { show: false },
+      splitLine: { lineStyle: { color: C.gridLine, type: 'dashed', opacity: 0.6 } }
     },
     dataZoom: [{ type: 'inside', xAxisIndex: 0, filterMode: 'none' }],
     series: [
@@ -206,16 +254,18 @@ function buildOption(snap) {
           silent: true,
           symbol: 'none',
           label: { show: false },
-          lineStyle: { color: C.avg, type: 'dashed', width: 1 },
-          data: [{ xAxis: median }, { yAxis: avgScore }]
+          data: [
+            { xAxis: median, lineStyle: { color: C.textSecondary, type: 'dashed', width: 1 } },
+            { yAxis: avgScore, lineStyle: { color: C.avg, type: 'dashed', width: 1 } }
+          ]
         },
         markArea: {
-          silent: true,
+          silent: false,
           data: [
-            area('Q1 标杆', [median, avgScore], [axisMax, 100], 'insideTopRight', Q_COLOR['Q1_标杆']),
-            area('Q2 高潜', [0, avgScore], [median, 100], 'insideTopLeft', Q_COLOR['Q2_高潜']),
-            area('Q3 高危', [0, 0], [median, avgScore], 'insideBottomLeft', Q_COLOR['Q3_高危']),
-            area('Q4 低效', [median, 0], [axisMax, avgScore], 'insideBottomRight', Q_COLOR['Q4_低效'])
+            area('Q1_标杆', [median, avgScore], [axisMax, 100]),
+            area('Q2_高潜', [0, avgScore], [median, 100]),
+            area('Q3_高危', [0, 0], [median, avgScore]),
+            area('Q4_低效', [median, 0], [axisMax, avgScore])
           ]
         }
       },
@@ -268,6 +318,10 @@ function ensureChart() {
     ensureTheme()
     chart = echarts.init(chartEl.value, 'oulad-dark')
     chart.on('click', (params) => {
+      if (params?.componentType === 'markArea' && params.name) {
+        toggleQuadrant(params.name)
+        return
+      }
       const id = params?.data?.id
       if (id) emit('update:selectedStudentId', String(id))
     })
@@ -362,6 +416,15 @@ watch(
   }
 )
 watch(() => props.selectedStudentId, (id) => highlight(id))
+/* 象限筛选只改透明度与聚焦，重建一次配置最省事，也能同步刷新坐标区水印 */
+watch(
+  () => props.selectedQuadrant,
+  () => {
+    if (state.value !== 'ready' || !currentSnapshot || !chart) return
+    chart.setOption(buildOption(currentSnapshot), true)
+    highlight(props.selectedStudentId)
+  }
+)
 /* 父组件异步传 data（或切课程时同时换 data）时也要重画，否则会一直停在本地 fetch 的旧数据 */
 watch(
   () => props.data,
@@ -380,31 +443,67 @@ watch(
   flex-direction: column;
   width: 100%;
   height: 100%;
-  min-height: 240px;
-  background: var(--bg-panel, #151e32);
-  border: 1px solid var(--border-panel, #2a3a55);
-  border-radius: var(--panel-radius, 8px);
-  box-sizing: border-box;
+  min-height: 0;
   overflow: hidden;
 }
 
-.bs-head {
+.bs-bar {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding: var(--panel-padding, 14px) var(--panel-padding, 14px) 6px;
-}
-
-.bs-title {
-  font-size: var(--font-size-title, 16px);
-  font-weight: 600;
-  color: var(--text-primary, #e5e7eb);
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: nowrap;
+  min-height: 18px;
+  padding: 0 0 2px;
 }
 
 .bs-sub {
-  font-size: var(--font-size-caption, 12px);
+  font-size: 11px;
+  line-height: 1.2;
   color: var(--text-muted, #8b98ad);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bs-sub--muted {
+  opacity: 0.7;
+}
+
+.bs-axes {
+  margin-left: 0.35rem;
+  opacity: 0.6;
+}
+
+.bs-chips {
+  margin-left: auto;
+  display: flex;
+  gap: 0.22rem;
+  flex: 0 0 auto;
+}
+
+.bs-chip {
+  padding: 0 0.3rem;
+  font-size: 10px;
+  line-height: 1.5;
+  min-width: 1.7rem;
+  color: var(--chip, #8b98ad);
+  background: transparent;
+  border: 1px solid var(--chip, #8b98ad);
+  border-radius: 0.5rem;
+  cursor: pointer;
+  opacity: 0.68;
+  transition: opacity 0.15s, background 0.15s, color 0.15s;
+}
+
+.bs-chip:hover {
+  opacity: 1;
+}
+
+.bs-chip.is-active {
+  color: #0b1120;
+  background: var(--chip, #8b98ad);
+  font-weight: 600;
+  opacity: 1;
 }
 
 .bs-body {
