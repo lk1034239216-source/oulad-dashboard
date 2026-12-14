@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useDashboardStore } from '../stores/dashboard'
+import HelpTip from './HelpTip.vue'
 
 const store = useDashboardStore()
 
@@ -79,7 +80,12 @@ const highRiskTone = computed(() => {
     <div v-else class="kpi-grid">
       <!-- 1. 在读人数 -->
       <article class="kpi-item">
-        <div class="kpi-item__label">当前在读人数</div>
+        <div class="kpi-item__label">
+          <span class="label-with-help">
+            当前在读人数
+            <HelpTip size="sm" title="当前在读人数" text="截至当前教学周仍未办理退课的在读学生总数（已剔除开课前注销样本）；下方红标提示当周新增退课人数。" />
+          </span>
+        </div>
         <div class="kpi-item__value">{{ Number(stats.enrolled_count).toLocaleString('zh-CN') }}</div>
         <div class="kpi-item__sub">
           <span v-if="stats.new_withdrawn > 0" class="pill pill--danger">
@@ -91,7 +97,12 @@ const highRiskTone = computed(() => {
 
       <!-- 2. 本周活跃率 -->
       <article class="kpi-item">
-        <div class="kpi-item__label">本周活跃率</div>
+        <div class="kpi-item__label">
+          <span class="label-with-help">
+            本周活跃率
+            <HelpTip size="sm" title="本周活跃率" text="本周在学习平台产生点击行为的在读人数占当前在读总人数的比例，括号内为较上一教学周的环比百分点变化。" />
+          </span>
+        </div>
         <div class="kpi-item__value" :style="{ color: activeRateColor }">{{ activeRatePct }}</div>
         <div class="kpi-item__sub">
           <span class="sub-text">活跃 {{ Number(stats.active_students).toLocaleString('zh-CN') }} 人</span>
@@ -107,7 +118,12 @@ const highRiskTone = computed(() => {
 
       <!-- 3. 累计测评均分 -->
       <article class="kpi-item">
-        <div class="kpi-item__label">累计测评均分</div>
+        <div class="kpi-item__label">
+          <span class="label-with-help">
+            累计测评均分
+            <HelpTip size="sm" title="累计测评均分" text="截至当前周已到达截止日（DDL）的测评加权平均分（缺考按 0 分计）；第 -2 至第 1 周尚未有作业截止时显示 0.00。" />
+          </span>
+        </div>
         <div class="kpi-item__value" :style="{ color: scoreColor }">
           {{ scoreValue.toFixed(2) }}
         </div>
@@ -120,7 +136,10 @@ const highRiskTone = computed(() => {
       <!-- 4. 高危待干预人数 -->
       <article class="kpi-item">
         <div class="kpi-item__label">
-          高危待干预
+          <span class="label-with-help">
+            高危待干预
+            <HelpTip size="sm" title="高危待干预" text="综合风险分 Risk > 0.6 的学生人数（由均分 40%、连续未登录 35%、逾期率 25% 加权计算），与右侧高危督学榜单统计完全一致。" />
+          </span>
           <span class="status-dot" :style="{ background: highRiskTone }" />
         </div>
         <div class="kpi-item__value" :style="{ color: highRiskTone }">
@@ -170,6 +189,12 @@ const highRiskTone = computed(() => {
   font-weight: 500;
   color: var(--text-muted, #64748b);
   white-space: nowrap;
+}
+
+.label-with-help {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
 }
 
 .kpi-item__value {

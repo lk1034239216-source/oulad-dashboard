@@ -1,7 +1,7 @@
 ---
 title: "基于点击流日志的在线学习者流失风险预警与学情画像系统 (oulad-dashboard)"
 abstract: "第 9 小组数据可视化期末项目总览文档，涵盖任课教师单课程督学定位、3-4-3 大屏架构、Python-JSON 数据流水线、快速启动方式、团队分工进度、全组统一视觉与 Tooltip 规范及跨模块联调契约。"
-date: 2026-12-13
+date: 2026-12-14
 keywords: ["OULAD", "学习分析", "流失预警", "Vue 3", "ECharts 5", "数据可视化"]
 status: "active"
 ---
@@ -50,8 +50,9 @@ status: "active"
 大屏采用 **30%（左栏）- 40%（中栏）- 30%（右栏）** 三栏全屏响应式布局（适配 `1920×1080` 与 `1440×900`）：
 - **顶栏 Header**：`TopHeader.vue`（课程班次切换、当前教学周与学业阶段指示、已锁定学生清理徽标）
 - **左栏 30%（教学瓶颈诊断 · 成员 B）**：`AssessmentSankey.vue` + `ResourceCompareChart.vue`
-- **中栏 40%（态势与分层 · 成员 A & 成员 C）**：`KpiCards.vue` → `WeeklyTrendChart.vue` → `WeekTimeline.vue` → `BehaviorScatter.vue`
+- **中栏 40%（态势与分层 · 成员 A & 成员 C）**：`KpiCards.vue` → `WeeklyTrendChart.vue`（底部嵌入 `WeekTimeline.vue`）→ `BehaviorScatter.vue`
 - **右栏 30%（靶向督学 · 成员 D）**：`RiskAlertTable.vue` + `StudentRadar.vue`
+- **全屏交互引导**：`HelpTip.vue`（各卡片标题与 KPI 指标旁均配备 `?` 悬浮使用说明）
 
 ### 2.3 三大跨组件联动流向（Pinia `useDashboardStore`）
 
@@ -76,8 +77,8 @@ status: "active"
 │   ├── 00_clean_base.py                # [成员 A] 公共清洗底座脚本（流式过滤 studentVle）
 │   ├── 01_gen_overview_trend.py        # [成员 A] 生成 courses.json 与 overview_trend.json
 │   ├── 02_gen_assessment_resource.py   # [成员 B] 生成考核节点三态流失与资源对比 JSON
-│   ├── 03_gen_behavior_scatter.py      # [成员 C] 生成四象限散点图快照 JSON（分支已升级三班次）
-│   ├── 04_gen_risk_profile.py          # [成员 D · feat/member-d] 生成风险评分与画像 JSON
+│   ├── 03_gen_behavior_scatter.py      # [成员 C] 生成三班次四象限散点图快照 JSON
+│   ├── 04_gen_risk_profile.py          # [成员 D] 生成风险评分中间表与画像 JSON
 │   └── make_preview.py                 # [成员 C] 独立散点图本地预览页生成脚本
 ├── public/data/
 │   ├── courses.json                    # [成员 A] 全局课程班次元数据与周范围
@@ -85,7 +86,7 @@ status: "active"
 │   │   ├── overview_trend.json         # [成员 A] 38 周 KPI 与点击/退课趋势
 │   │   ├── assessment_resource.json    # [成员 B] 考核节点流失路径与资源对比
 │   │   ├── behavior_scatter.json       # [成员 C] 11 个关键周四象限快照 (1.76 MB)
-│   │   └── risk_profile.json           # [成员 D] 高危榜单与五维雷达
+│   │   └── risk_profile.json           # [成员 D] 第 3–33 周高危榜单与五维雷达
 │   ├── BBB_2014J/
 │   │   ├── overview_trend.json         # [成员 A] 备选班次时序数据
 │   │   ├── assessment_resource.json    # [成员 B] 备选班次考核与资源对比
@@ -94,24 +95,29 @@ status: "active"
 │   └── CCC_2014J/
 │       ├── overview_trend.json         # [成员 A] 备选班次时序数据
 │       ├── assessment_resource.json    # [成员 B] 备选班次考核与资源对比
-│       └── behavior_scatter.json       # [成员 C] 四象限快照 (1.79 MB)
+│       ├── behavior_scatter.json       # [成员 C] 四象限快照 (1.79 MB)
+│       └── risk_profile.json           # [成员 D] 备选班次风险画像
 ├── src/
-│   ├── main.js                         # 引入 variables.css/global.css 并全局注册 oulad-dark 主题
-│   ├── App.vue                         # 3-4-3 大屏主布局与模块挂载
+│   ├── main.js                         # 引入 variables.css/global.css 并全局注册 ECharts 主题
+│   ├── App.vue                         # 3-4-3 大屏主布局、全模块挂载与使用说明注入
 │   ├── stores/dashboard.js             # Pinia 全局状态与 JSON 缓存拉取器
-│   ├── assets/echarts-theme.json       # [成员 C] 全组统一 ECharts 深色主题
+│   ├── composables/useRiskProfile.js   # [成员 D] risk_profile.json 共享加载与缓存器
+│   ├── assets/echarts-theme.json       # 全组统一 ECharts 浅色学术主题
 │   ├── styles/
-│   │   ├── variables.css               # [成员 C] 与主题同源的语义色标/字体 CSS 变量
-│   │   └── global.css                  # [成员 B] 大屏 3-4-3 栅格与深色背景基础样式
+│   │   ├── variables.css               # 语义色标与字体 CSS 变量（浅色学术工作台）
+│   │   └── global.css                  # 大屏 3-4-3 栅格与浅色画布基础样式
 │   └── components/
-│       ├── PanelCard.vue               # [成员 B] 统一卡片外框与加载遮罩容器
+│       ├── PanelCard.vue               # [成员 B] 统一卡片外框、悬浮说明入口与加载遮罩
+│       ├── HelpTip.vue                 # [成员 A] Teleport 防裁切悬浮使用说明气泡
 │       ├── TopHeader.vue               # [成员 A] 班次切换、当前周与学生锁定徽标
-│       ├── KpiCards.vue                # [成员 A] 四项核心督学指标卡片组
+│       ├── KpiCards.vue                # [成员 A] 四项核心督学指标带
 │       ├── WeeklyTrendChart.vue        # [成员 A] 周度点击量面积图与退课双轴图 + DDL 标线
 │       ├── WeekTimeline.vue            # [成员 A] 教学周时间轴（含播放与 3 周步长同步模式）
 │       ├── AssessmentSankey.vue        # [成员 B] 考核节点流失路径桑基图（悬停路径高亮）
 │       ├── ResourceCompareChart.vue    # [成员 B] 优生 vs 困难生六类资源双向对比图
-│       └── BehaviorScatter.vue         # [成员 C] 班级学情四象限多维散点图
+│       ├── BehaviorScatter.vue         # [成员 C] 班级学情四象限多维散点图
+│       ├── RiskAlertTable.vue          # [成员 D] 本周高危学生督学预警榜单
+│       └── StudentRadar.vue            # [成员 D] 个体 vs 班级均值五维能力雷达图
 ├── data_raw/                           # [已忽略] OULAD 原始 CSV（严禁入库，线下共享）
 └── data_interim/                       # [已忽略] clean_base/ 与 risk_weekly.csv 中间表
 ```
@@ -145,13 +151,16 @@ npm run build
 # 第 1 步：生成统一清洗底座 data_interim/clean_base/（默认 FFF_2014J, BBB_2014J, CCC_2014J）
 python scripts/00_clean_base.py
 
-# 第 2 步：生成课程元数据与周度趋势 JSON（courses.json & overview_trend.json）
+# 第 2 步：计算全组唯一风险表 data_interim/risk_weekly.csv 与画像 JSON
+python scripts/04_gen_risk_profile.py --courses FFF_2014J BBB_2014J CCC_2014J
+
+# 第 3 步：生成课程元数据与周度趋势 JSON（courses.json & overview_trend.json）
 python scripts/01_gen_overview_trend.py
 
-# 第 3 步：生成考核节点流失与资源对比 JSON（assessment_resource.json）
+# 第 4 步：生成考核节点流失与资源对比 JSON（assessment_resource.json）
 python scripts/02_gen_assessment_resource.py
 
-# 第 4 步：生成四象限散点图快照（--course ALL 按 courses.json 全量生成，单文件 <= 2MB）
+# 第 5 步：生成四象限散点图快照（--course ALL 按 courses.json 全量生成，单文件 <= 2MB）
 python scripts/03_gen_behavior_scatter.py --course ALL --max-mb 2.0
 ```
 
@@ -165,14 +174,14 @@ python scripts/03_gen_behavior_scatter.py --course ALL --max-mb 2.0
 
 | 成员 | 专属分支 | 负责脚本与数据 | 负责前端组件 | 当前仓库进度 |
 | :--- | :--- | :--- | :--- | :--- |
-| **成员 A** | `feat/member-a-trend` | `00_clean_base.py`<br>`01_gen_overview_trend.py`<br>`courses.json` / `overview_trend.json` | `TopHeader.vue`<br>`KpiCards.vue`<br>`WeeklyTrendChart.vue`<br>`WeekTimeline.vue` | **已合入 `main`**：完成底座清洗、3 班次趋势 JSON（`FFF`/`BBB` 已对齐 `risk_weekly.csv`）及 4 个前端组件；成员 B 顺带修复了 `WeeklyTrendChart.vue` 切班次容器销毁导致的空白问题 |
-| **成员 B** | `feat/member-b-sankey` | `02_gen_assessment_resource.py`<br>`assessment_resource.json` | 3-4-3 布局骨架、`dashboard.js`<br>`PanelCard.vue`、`AssessmentSankey.vue`<br>`ResourceCompareChart.vue` | **已合入 `main`**：完成 3 班次考核节点流失与资源对比 JSON 及左栏 2 个图表组件并接入 `App.vue` |
-| **成员 C** | `feat/member-c-scatter` | `03_gen_behavior_scatter.py`<br>`behavior_scatter.json` | `echarts-theme.json`、`variables.css`<br>`BehaviorScatter.vue` | **已合入 `main`**：三班次快照（`--course ALL`）、脚本双源归一化、`PanelCard` 接入、象限筛选联动与空状态复位；`FFF`/`BBB` 的 `risk_level` 已与成员 D 的 `risk_weekly.csv` 对齐，`CCC` 暂无 D 表、回退内置公式 |
-| **成员 D** | `feat/member-d` | `04_gen_risk_profile.py`<br>`risk_weekly.csv` / `risk_profile.json` | `RiskAlertTable.vue`<br>`StudentRadar.vue` | **已合入 `main`**：`FFF`/`BBB` 的 `risk_profile.json` 与右栏 2 个前端组件已就位；**待补** `CCC_2014J` 风险数据 |
+| **成员 A** | `feat/member-a-trend` | `00_clean_base.py`<br>`01_gen_overview_trend.py`<br>`courses.json` / `overview_trend.json` | `TopHeader.vue`、`KpiCards.vue`<br>`WeeklyTrendChart.vue`、`WeekTimeline.vue`<br>`HelpTip.vue`（使用说明气泡） | **已合入 `main`（并完成浅色学术风重构）**：三班次趋势 JSON 与成员 D 高危人数已 100% 对齐 |
+| **成员 B** | `feat/member-b-sankey` | `02_gen_assessment_resource.py`<br>`assessment_resource.json` | 3-4-3 布局骨架、`dashboard.js`<br>`PanelCard.vue`、`AssessmentSankey.vue`<br>`ResourceCompareChart.vue` | **已合入 `main`**：完成 3 班次考核节点流失与资源对比 JSON 及左栏 2 个图表组件 |
+| **成员 C** | `feat/member-c-scatter` | `03_gen_behavior_scatter.py`<br>`behavior_scatter.json` | `echarts-theme.json`、`variables.css`<br>`BehaviorScatter.vue` | **已合入 `main`**：三班次快照（`--course ALL`）、双源归一化与象限筛选联动已完成；`FFF`/`BBB` 与 D 对齐（`CCC` 可选重跑同步） |
+| **成员 D** | `feat/member-d` | `04_gen_risk_profile.py`<br>`risk_weekly.csv` / `risk_profile.json` | `useRiskProfile.js`<br>`RiskAlertTable.vue`、`StudentRadar.vue` | **已合入 `main`**：三班次（第 3–33 周）`risk_profile.json` 及右栏榜单、五维雷达图已全部上线联调 |
 
 ---
 
-## 六、全组统一视觉与 Tooltip 样式规范（成员 C 维护）
+## 六、全组统一视觉与 Tooltip 样式规范（浅色学术工作台）
 
 全组六张图共用这一套视觉规范，改色值先在 `src/assets/echarts-theme.json` 与 `src/styles/variables.css` 统一调整，不要在组件里硬编码。
 
@@ -180,36 +189,36 @@ python scripts/03_gen_behavior_scatter.py --course ALL --max-mb 2.0
 
 | 语义 | 色值 | 用途 |
 | :--- | :--- | :--- |
-| 高危 / 预警 / 流失 | `#FF4D4F` | 风险等级 `high`、退课流失流向 |
-| 中危 / 迟交 | `#FAAD14` | 风险等级 `medium`、迟交缺考、DDL 标线 |
-| 正常 / 优生 | `#52C41A` | 风险等级 `low`、及格优秀组 |
-| 班级均值 / 主色 | `#1890FF` | 参考线、均值层、主按钮 |
-| 大屏底色 | `#0B1120` | 页面背景 |
-| 卡片背景 | `#151E32` | `PanelCard` 容器 |
-| 边框 / 网格线 | `#2A3A55` / `#1E2A44` | 卡片描边、坐标轴分割线 |
+| 高危 / 预警 / 流失 | `#EF4444` | 风险等级 `high`、退课流失柱/流向 |
+| 中危 / 迟交 | `#F59E0B` | 风险等级 `medium`、迟交缺考、DDL 标线 |
+| 正常 / 优生 | `#10B981` | 风险等级 `low`、及格优秀组 |
+| 班级均值 / 主色 | `#2563EB` | 参考线、均值层、主趋势线与交互高亮 |
+| 工作台底色 | `#F4F6F9` | 页面画布背景 |
+| 卡片背景 | `#FFFFFF` | `PanelCard` 与指标带容器 |
+| 边框 / 网格线 | `#E2E8F0` | 卡片描边、坐标轴分割线 |
 
-四象限标签配色：`Q1_标杆` `#52C41A` · `Q2_高潜` `#1890FF` · `Q3_高危` `#FF4D4F` · `Q4_低效` `#FAAD14`
+四象限标签配色：`Q1_标杆` `#10B981` · `Q2_高潜` `#2563EB` · `Q3_高危` `#EF4444` · `Q4_低效` `#F59E0B`
 
 ### 6.2 字体与字号层级
 
 ```text
-font-family: 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', sans-serif
-KPI 数字 28px（等宽数字，用 DIN Alternate 优先）
-卡片标题 16px / 600
+font-family: 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', system-ui, sans-serif
+KPI 数字 26px（等宽数字，用 DIN Alternate 优先）
+卡片标题 15px / 600
 正文与图例 13px
-坐标轴与说明文字 12px · 颜色 #8B98AD
+坐标轴与说明文字 12px · 颜色 #64748B
 ```
 
 ### 6.3 Tooltip 规范
 
-- 背景 `#151E32`、描边 `#2A3A55`、圆角 8px、内边距 `10×12`
-- 正文 12px `#E5E7EB`、行高 20；辅助值用 `#8B98AD`
+- 背景 `rgba(255, 255, 255, 0.96)`、描边 `#E2E8F0`、圆角 8px、内边距 `10×12`
+- 正文 12px `#0F172A`、行高 20；辅助值用 `#475569` / `#64748B`
 - 内容顺序固定：**标题行（学生 ID / 周次 / 类目）→ 指标行（名称：数值 单位）→ 语义行（风险等级或考核节点，前面带色点）**
 - 单条 Tooltip 不超过 5 行，禁止塞长句
 
 ### 6.4 接入方式
 
-项目已在 `src/main.js` 中按顺序引入 `./styles/variables.css`、`./styles/global.css` 并全局注册 `'oulad-dark'` 主题：
+项目已在 `src/main.js` 中按顺序引入 `./styles/variables.css`、`./styles/global.css` 并全局注册 ECharts 主题（保留 `'oulad-dark'` 主题注册名以兼容全组现有组件调用）：
 
 ```js
 // src/main.js
@@ -247,9 +256,9 @@ const chart = echarts.init(dom, 'oulad-dark')
 
 ### 7.3 `risk_weekly.csv` 上下游协同约定
 
-成员 D 已产出 `data_interim/risk_weekly.csv`（覆盖 `FFF_2014J` 与 `BBB_2014J`，共 128,967 行，`-2..35` 全 38 周）：
-- **成员 A（已合入 `main`）**：已重跑 `python scripts/01_gen_overview_trend.py`，`FFF_2014J` 与 `BBB_2014J` 全部 38 周的 `high_risk_count` 已与 `risk_weekly.csv` 完成 100% 对齐（`CCC_2014J` 暂保持 `0` 兜底）。
-- **成员 C（已合入 `main`）**：已按约定重跑，`FFF_2014J` / `BBB_2014J` 的散点图 `risk_level` 与成员 D 榜单一致（第 15 周 FFF 1667 人、BBB 1691 人）；`CCC_2014J` 因 D 表暂未覆盖，回退内置风险公式，待 D 补齐后重跑即可自动切换，无需改前端。
+成员 D 的 `scripts/04_gen_risk_profile.py` 可产出覆盖 `FFF_2014J`、`BBB_2014J`、`CCC_2014J` 全三班次的 `data_interim/risk_weekly.csv`（共 194,451 行，`-2..35` 全 38 周）：
+- **成员 A（已合入 `main`）**：已重跑 `python scripts/01_gen_overview_trend.py`，三班次全部 33 个周快照的 `high_risk_count` 均已与成员 D `risk_profile.json` 完成 100% 对齐（W15 分别为 `203` / `223` / `382`）。
+- **成员 C（已合入 `main`）**：`FFF_2014J` / `BBB_2014J` 的散点图 `risk_level` 与成员 D 榜单 100% 一致；`CCC_2014J` 的 `behavior_scatter.json` 为早先按内置公式生成（W15 为 `419`），如需完全对齐可在本地拿到三班次 `risk_weekly.csv` 后执行 `python scripts/03_gen_behavior_scatter.py --course CCC_2014J --max-mb 2.0` 刷新。
 
 ---
 
