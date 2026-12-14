@@ -4,7 +4,7 @@ import { useDashboardStore } from '../stores/dashboard'
 
 const store = useDashboardStore()
 
-// 成员 C 散点图快照为 3 周步长（第 3, 6, ..., 33 周），默认提供逐周与 3 周同步两种步进模式
+// 成员 C 散点图快照为 3 周步长（第 3, 6, ..., 33 周），提供逐周与 3 周同步两种步进模式
 const SYNC_WEEKS = [3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33]
 const syncStep3 = ref(false)
 const isPlaying = ref(false)
@@ -113,9 +113,11 @@ onBeforeUnmount(stopPlay)
       >
         {{ isPlaying ? '暂停' : '播放' }}
       </button>
-      <button type="button" class="tl-btn" title="上一周" @click="stepWeek(-1)">◀</button>
-      <button type="button" class="tl-btn" title="下一周" @click="stepWeek(1)">▶</button>
+      <button type="button" class="tl-btn tl-btn--icon" title="上一周" @click="stepWeek(-1)">◀</button>
+      <button type="button" class="tl-btn tl-btn--icon" title="下一周" @click="stepWeek(1)">▶</button>
     </div>
+
+    <span class="bound-label">W{{ minWeek }}</span>
 
     <div class="timeline-track-wrap">
       <input
@@ -128,23 +130,21 @@ onBeforeUnmount(stopPlay)
         aria-label="教学周时间轴滑块"
         @input="handleSliderInput"
       />
-      <div class="timeline-scale">
-        <span>W{{ minWeek }}</span>
-        <div class="timeline-ddls">
-          <button
-            v-for="dot in ddlDots"
-            :key="dot.week"
-            type="button"
-            class="ddl-dot"
-            :class="{ 'is-active': dot.week === store.currentWeek }"
-            :style="{ left: dot.left }"
-            :title="dot.title"
-            @click="store.setWeek(dot.week)"
-          />
-        </div>
-        <span>W{{ maxWeek }}</span>
+      <div class="timeline-ddls">
+        <button
+          v-for="dot in ddlDots"
+          :key="dot.week"
+          type="button"
+          class="ddl-dot"
+          :class="{ 'is-active': dot.week === store.currentWeek }"
+          :style="{ left: dot.left }"
+          :title="dot.title"
+          @click="store.setWeek(dot.week)"
+        />
       </div>
     </div>
+
+    <span class="bound-label">W{{ maxWeek }}</span>
 
     <button
       type="button"
@@ -153,7 +153,7 @@ onBeforeUnmount(stopPlay)
       title="切换逐周浏览或与散点图 3 周快照步长同步"
       @click="toggleStepMode"
     >
-      {{ syncStep3 ? '步长 3 周 (散点同步)' : '逐周步长' }}
+      {{ syncStep3 ? '3周同步' : '逐周步长' }}
     </button>
   </div>
 </template>
@@ -162,44 +162,65 @@ onBeforeUnmount(stopPlay)
 .timeline-bar {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.5rem;
+  padding-top: 0.42rem;
+  border-top: 1px solid #F1F5F9;
 }
 
 .timeline-controls {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: 0.25rem;
   flex: 0 0 auto;
 }
 
 .tl-btn {
-  height: 1.75rem;
+  height: 1.65rem;
   padding: 0 0.55rem;
-  font-size: 0.75rem;
-  color: var(--text-primary, #e5e7eb);
-  background: rgba(11, 17, 32, 0.75);
-  border: 1px solid var(--border-panel, #2a3a55);
-  border-radius: 0.32rem;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--text-secondary, #475569);
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: 0.35rem;
   cursor: pointer;
-  transition: border-color 0.2s, background 0.2s;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
   white-space: nowrap;
 }
 
+.tl-btn--icon {
+  padding: 0 0.42rem;
+  font-size: 0.68rem;
+}
+
 .tl-btn:hover {
-  border-color: var(--metric-avg, #1890ff);
-  background: var(--bg-panel-hover, #1c2740);
+  border-color: var(--metric-avg, #2563eb);
+  color: var(--metric-avg, #2563eb);
+  background: #F8FAFC;
 }
 
 .tl-btn--primary {
-  border-color: rgba(24, 144, 255, 0.65);
-  background: rgba(24, 144, 255, 0.18);
-  color: #fff;
+  border-color: #BFDBFE;
+  background: #EFF6FF;
+  color: #1D4ED8;
+}
+
+.tl-btn--primary:hover {
+  background: #DBEAFE;
+  border-color: #93C5FD;
 }
 
 .tl-mode.is-sync {
-  border-color: var(--risk-medium, #faad14);
-  color: var(--risk-medium, #faad14);
-  background: rgba(250, 173, 20, 0.12);
+  border-color: #FCD34D;
+  color: #B45309;
+  background: #FFFBEB;
+}
+
+.bound-label {
+  flex: 0 0 auto;
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted, #64748b);
 }
 
 .timeline-track-wrap {
@@ -207,35 +228,54 @@ onBeforeUnmount(stopPlay)
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  justify-content: center;
+  gap: 0.18rem;
+  padding-top: 0.15rem;
 }
 
 .timeline-slider {
+  -webkit-appearance: none;
+  appearance: none;
   width: 100%;
+  height: 4px;
   margin: 0;
-  accent-color: var(--metric-avg, #1890ff);
+  border-radius: 999px;
+  background: #E2E8F0;
+  outline: none;
   cursor: pointer;
-  height: 1rem;
 }
 
-.timeline-scale {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.68rem;
-  color: var(--text-muted, #8b98ad);
-  line-height: 1;
+.timeline-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #2563EB;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 4px rgba(37, 99, 235, 0.45);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.timeline-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+.timeline-slider::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #2563EB;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 4px rgba(37, 99, 235, 0.45);
+  cursor: pointer;
 }
 
 .timeline-ddls {
-  position: absolute;
-  left: 0.4rem;
-  right: 0.4rem;
-  top: 50%;
-  height: 0.5rem;
-  transform: translateY(-50%);
-  pointer-events: none;
+  position: relative;
+  height: 8px;
+  margin: 0 6px;
 }
 
 .ddl-dot {
@@ -244,18 +284,17 @@ onBeforeUnmount(stopPlay)
   width: 6px;
   height: 6px;
   padding: 0;
-  border: none;
+  border: 1px solid #FFFFFF;
   border-radius: 50%;
-  background: var(--risk-medium, #faad14);
+  background: #F59E0B;
   transform: translate(-50%, -50%);
-  opacity: 0.85;
-  pointer-events: auto;
   cursor: pointer;
+  transition: transform 0.15s, background 0.15s;
 }
 
 .ddl-dot.is-active,
 .ddl-dot:hover {
-  background: var(--risk-high, #ff4d4f);
+  background: #EF4444;
   transform: translate(-50%, -50%) scale(1.35);
 }
 </style>

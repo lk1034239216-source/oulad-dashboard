@@ -19,11 +19,11 @@ const activeRatePct = computed(() => {
 })
 
 const activeRateColor = computed(() => {
-  if (!stats.value) return 'var(--text-primary, #e5e7eb)'
+  if (!stats.value) return 'var(--text-primary, #0f172a)'
   const r = Number(stats.value.active_rate ?? 0)
-  if (r >= 0.7) return 'var(--risk-low, #52c41a)'
-  if (r >= 0.5) return 'var(--risk-medium, #faad14)'
-  return 'var(--risk-high, #ff4d4f)'
+  if (r >= 0.7) return '#059669'
+  if (r >= 0.5) return '#D97706'
+  return '#DC2626'
 })
 
 const activeRateDelta = computed(() => {
@@ -44,11 +44,11 @@ const scoreValue = computed(() => {
 const isPreAssessment = computed(() => Number(store.currentWeek) <= 1 && scoreValue.value === 0)
 
 const scoreColor = computed(() => {
-  if (!stats.value || isPreAssessment.value) return 'var(--text-muted, #8b98ad)'
+  if (!stats.value || isPreAssessment.value) return 'var(--text-muted, #64748b)'
   const s = scoreValue.value
-  if (s >= 70) return 'var(--risk-low, #52c41a)'
-  if (s >= 60) return 'var(--risk-medium, #faad14)'
-  return 'var(--risk-high, #ff4d4f)'
+  if (s >= 70) return '#059669'
+  if (s >= 60) return '#D97706'
+  return '#DC2626'
 })
 
 const highRiskCount = computed(() => Number(stats.value?.high_risk_count ?? 0))
@@ -60,129 +60,167 @@ const highRiskRatio = computed(() => {
 })
 
 const highRiskTone = computed(() => {
-  if (!hasRiskData.value) return 'var(--text-muted, #8b98ad)'
+  if (!hasRiskData.value) return 'var(--text-muted, #64748b)'
   const enrolled = Number(stats.value?.enrolled_count ?? 0)
   const ratio = enrolled > 0 ? highRiskCount.value / enrolled : 0
-  if (ratio >= 0.15 || highRiskCount.value >= 200) return 'var(--risk-high, #ff4d4f)'
-  if (ratio >= 0.05 || highRiskCount.value >= 50) return 'var(--risk-medium, #faad14)'
-  return 'var(--risk-low, #52c41a)'
+  if (ratio >= 0.15 || highRiskCount.value >= 200) return '#DC2626'
+  if (ratio >= 0.05 || highRiskCount.value >= 50) return '#D97706'
+  return '#059669'
 })
 </script>
 
 <template>
-  <div v-if="store.overviewError" class="kpi-state">{{ store.overviewError }}</div>
-  <div v-else-if="!stats" class="kpi-state">
-    {{ store.overviewLoading ? '正在加载本周核心指标…' : '暂无该周统计指标' }}
-  </div>
+  <section class="kpi-strip" aria-label="本周核心督学指标">
+    <div v-if="store.overviewError" class="kpi-state">{{ store.overviewError }}</div>
+    <div v-else-if="!stats" class="kpi-state">
+      {{ store.overviewLoading ? '正在加载本周核心指标…' : '暂无该周统计指标' }}
+    </div>
 
-  <div v-else class="kpi-grid">
-    <!-- 1. 在读人数 -->
-    <article class="kpi-card kpi-card--info">
-      <div class="kpi-card__label">当前在读人数</div>
-      <div class="kpi-card__value">{{ Number(stats.enrolled_count).toLocaleString('zh-CN') }}</div>
-      <div class="kpi-card__sub">
-        <span v-if="stats.new_withdrawn > 0" class="tone-high">
-          本周退课 +{{ stats.new_withdrawn }} 人
-        </span>
-        <span v-else class="tone-muted">本周无新增退课</span>
-      </div>
-    </article>
+    <div v-else class="kpi-grid">
+      <!-- 1. 在读人数 -->
+      <article class="kpi-item">
+        <div class="kpi-item__label">当前在读人数</div>
+        <div class="kpi-item__value">{{ Number(stats.enrolled_count).toLocaleString('zh-CN') }}</div>
+        <div class="kpi-item__sub">
+          <span v-if="stats.new_withdrawn > 0" class="pill pill--danger">
+            本周退课 +{{ stats.new_withdrawn }} 人
+          </span>
+          <span v-else class="pill pill--neutral">本周无新增退课</span>
+        </div>
+      </article>
 
-    <!-- 2. 本周活跃率 -->
-    <article class="kpi-card" :style="{ '--card-accent': activeRateColor }">
-      <div class="kpi-card__label">本周活跃率</div>
-      <div class="kpi-card__value" :style="{ color: activeRateColor }">{{ activeRatePct }}</div>
-      <div class="kpi-card__sub">
-        <span>活跃 {{ Number(stats.active_students).toLocaleString('zh-CN') }} 人</span>
-        <span
-          v-if="activeRateDelta"
-          :class="activeRateDelta.positive ? 'tone-low' : 'tone-high'"
-        >
-          ({{ activeRateDelta.text }})
-        </span>
-      </div>
-    </article>
+      <!-- 2. 本周活跃率 -->
+      <article class="kpi-item">
+        <div class="kpi-item__label">本周活跃率</div>
+        <div class="kpi-item__value" :style="{ color: activeRateColor }">{{ activeRatePct }}</div>
+        <div class="kpi-item__sub">
+          <span class="sub-text">活跃 {{ Number(stats.active_students).toLocaleString('zh-CN') }} 人</span>
+          <span
+            v-if="activeRateDelta"
+            class="pill"
+            :class="activeRateDelta.positive ? 'pill--success' : 'pill--danger'"
+          >
+            {{ activeRateDelta.text }}
+          </span>
+        </div>
+      </article>
 
-    <!-- 3. 累计测评均分 -->
-    <article class="kpi-card" :style="{ '--card-accent': scoreColor }">
-      <div class="kpi-card__label">累计测评均分</div>
-      <div class="kpi-card__value" :style="{ color: scoreColor }">
-        {{ scoreValue.toFixed(2) }}
-      </div>
-      <div class="kpi-card__sub">
-        <span v-if="isPreAssessment" class="tone-muted">开课初期 · 尚未出分</span>
-        <span v-else class="tone-muted">截至第 {{ stats.week }} 周加权均分</span>
-      </div>
-    </article>
+      <!-- 3. 累计测评均分 -->
+      <article class="kpi-item">
+        <div class="kpi-item__label">累计测评均分</div>
+        <div class="kpi-item__value" :style="{ color: scoreColor }">
+          {{ scoreValue.toFixed(2) }}
+        </div>
+        <div class="kpi-item__sub">
+          <span v-if="isPreAssessment" class="pill pill--neutral">开课初期 · 尚未出分</span>
+          <span v-else class="sub-text">截至第 {{ stats.week }} 周加权均分</span>
+        </div>
+      </article>
 
-    <!-- 4. 高危待干预人数 -->
-    <article class="kpi-card" :style="{ '--card-accent': highRiskTone }">
-      <div class="kpi-card__label">
-        高危待干预
-        <span class="status-dot" :style="{ background: highRiskTone }" />
-      </div>
-      <div class="kpi-card__value" :style="{ color: highRiskTone }">
-        {{ highRiskCount.toLocaleString('zh-CN') }}
-      </div>
-      <div class="kpi-card__sub">
-        <span v-if="!hasRiskData" class="tone-muted">待成员 D 风险表同步</span>
-        <span v-else class="tone-muted">占在读 {{ highRiskRatio }}%</span>
-      </div>
-    </article>
-  </div>
+      <!-- 4. 高危待干预人数 -->
+      <article class="kpi-item">
+        <div class="kpi-item__label">
+          高危待干预
+          <span class="status-dot" :style="{ background: highRiskTone }" />
+        </div>
+        <div class="kpi-item__value" :style="{ color: highRiskTone }">
+          {{ highRiskCount.toLocaleString('zh-CN') }}
+        </div>
+        <div class="kpi-item__sub">
+          <span v-if="!hasRiskData" class="pill pill--neutral">待风险表同步</span>
+          <span v-else class="pill pill--danger">占在读 {{ highRiskRatio }}%</span>
+        </div>
+      </article>
+    </div>
+  </section>
 </template>
 
 <style scoped>
+.kpi-strip {
+  background: var(--bg-panel, #ffffff);
+  border: 1px solid var(--border-panel, #e2e8f0);
+  border-radius: var(--panel-radius, 10px);
+  box-shadow: var(--panel-shadow, 0 1px 3px rgba(15, 23, 42, 0.05));
+  padding: 0.55rem 0.25rem;
+}
+
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.55rem;
 }
 
-.kpi-card {
-  --card-accent: var(--metric-avg, #1890ff);
-  position: relative;
+.kpi-item {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 0.2rem;
-  padding: 0.5rem 0.65rem;
-  border-radius: 0.42rem;
-  background: rgba(11, 17, 32, 0.58);
-  border: 1px solid var(--border-panel, #2a3a55);
-  border-left: 3px solid var(--card-accent);
+  gap: 0.22rem;
+  padding: 0.15rem 0.85rem;
   min-width: 0;
 }
 
-.kpi-card--info {
-  --card-accent: var(--metric-avg, #1890ff);
+.kpi-item + .kpi-item {
+  border-left: 1px solid #F1F5F9;
 }
 
-.kpi-card__label {
+.kpi-item__label {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: var(--font-size-caption, 12px);
-  color: var(--text-secondary, #a9b4c7);
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--text-muted, #64748b);
   white-space: nowrap;
 }
 
-.kpi-card__value {
+.kpi-item__value {
   font-family: var(--font-family-num, 'DIN Alternate', sans-serif);
   font-variant-numeric: tabular-nums;
-  font-size: 1.55rem;
-  line-height: 1.15;
+  font-size: 1.6rem;
+  line-height: 1.12;
   font-weight: 700;
-  color: var(--text-primary, #e5e7eb);
-  letter-spacing: 0.02em;
+  color: var(--text-primary, #0f172a);
+  letter-spacing: 0.01em;
 }
 
-.kpi-card__sub {
+.kpi-item__sub {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
   font-size: 0.72rem;
-  color: var(--text-muted, #8b98ad);
+  color: var(--text-muted, #64748b);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.sub-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.06rem 0.38rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.pill--danger {
+  color: #DC2626;
+  background: #FEF2F2;
+}
+
+.pill--success {
+  color: #059669;
+  background: #ECFDF5;
+}
+
+.pill--neutral {
+  color: #64748B;
+  background: #F1F5F9;
 }
 
 .status-dot {
@@ -192,24 +230,12 @@ const highRiskTone = computed(() => {
   flex: 0 0 auto;
 }
 
-.tone-high {
-  color: var(--risk-high, #ff4d4f);
-}
-
-.tone-low {
-  color: var(--risk-low, #52c41a);
-}
-
-.tone-muted {
-  color: var(--text-muted, #8b98ad);
-}
-
 .kpi-state {
-  min-height: 4.3rem;
+  min-height: 4.1rem;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: var(--font-size-body, 13px);
-  color: var(--text-muted, #8b98ad);
+  color: var(--text-muted, #64748b);
 }
 </style>

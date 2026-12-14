@@ -170,23 +170,27 @@ function buildOption(data, box) {
         nodeAlign: 'justify',
         layoutIterations: 48,
         draggable: false,
-        emphasis: { focus: 'adjacency' },
+        emphasis: {
+          focus: 'adjacency',
+          lineStyle: { opacity: 0.55 }
+        },
         label: {
-          color: C.textPrimary,
+          color: '#1E293B',
           fontSize: fontSize,
           lineHeight: fontSize + 3,
           distance: 4,
-          // 标签压在半透明流线上，加深底色保证可读
-          backgroundColor: 'rgba(8,13,22,0.66)',
-          padding: [1, 3],
-          borderRadius: 2,
+          backgroundColor: 'rgba(255,255,255,0.92)',
+          borderColor: '#E2E8F0',
+          borderWidth: 1,
+          padding: [2, 4],
+          borderRadius: 3,
           // 节点只留三态简称；考核节点名放到头部一行“W3 → W19 → W34”，
           // 窄卡片里两行标签会和相邻列的标签叠在一起
           formatter: (p) => STATE_SHORT[nodeState(p.name)] || ''
         },
         lineStyle: {
           color: 'gradient',
-          opacity: 0.32,
+          opacity: 0.24,
           curveness: 0.5
         },
         itemStyle: {
@@ -322,9 +326,9 @@ watch(
   margin-right: 0.2rem;
 }
 
-.dot-ok { background: #52c41a; }
-.dot-warn { background: #faad14; }
-.dot-lost { background: #ff4d4f; }
+.dot-ok { background: var(--risk-low, #10b981); }
+.dot-warn { background: var(--risk-medium, #f59e0b); }
+.dot-lost { background: var(--risk-high, #ef4444); }
 
 .sankey-body {
   flex: 1 1 auto;

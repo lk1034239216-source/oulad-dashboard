@@ -28,7 +28,8 @@ const totalStudentsText = computed(() => {
 <template>
   <header class="dash-header">
     <div class="dash-header__left">
-      <div class="dash-header__title">课程督学与学情预警大屏</div>
+      <span class="brand-mark" aria-hidden="true" />
+      <div class="dash-header__title">课程督学与学情预警工作台</div>
       <span class="course-badge">
         {{ store.currentCourseMeta.display_name }}
         <template v-if="totalStudentsText"> · {{ totalStudentsText }}</template>
@@ -48,7 +49,7 @@ const totalStudentsText = computed(() => {
       </button>
 
       <label class="select-wrap" aria-label="切换授课程班次">
-        <span class="select-wrap__label">班次</span>
+        <span class="select-wrap__label">授课班次</span>
         <select
           class="course-select"
           :value="store.selectedCourse"
@@ -62,7 +63,7 @@ const totalStudentsText = computed(() => {
 
       <span class="chip week-chip">
         <span class="week-chip__dot" />
-        {{ weekLabel }}
+        <span class="week-chip__text">{{ weekLabel }}</span>
         <span v-if="phaseLabel" class="week-chip__phase">{{ phaseLabel }}</span>
       </span>
     </div>
@@ -73,15 +74,24 @@ const totalStudentsText = computed(() => {
 .dash-header__left {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.65rem;
   min-width: 0;
 }
 
+.brand-mark {
+  width: 4px;
+  height: 1.25rem;
+  border-radius: 999px;
+  background: var(--metric-avg, #2563eb);
+  flex: 0 0 auto;
+}
+
 .course-badge {
-  font-size: 0.78rem;
-  color: var(--text-secondary, #a9b4c7);
-  background: rgba(24, 144, 255, 0.1);
-  border: 1px solid rgba(24, 144, 255, 0.25);
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: #1D4ED8;
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
   border-radius: 999px;
   padding: 0.18rem 0.65rem;
   white-space: nowrap;
@@ -92,52 +102,59 @@ const totalStudentsText = computed(() => {
 .select-wrap {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
 }
 
 .select-wrap__label {
   font-size: 0.78rem;
-  color: var(--text-muted, #8b98ad);
+  color: var(--text-muted, #64748b);
 }
 
 .course-select {
   font-size: 0.82rem;
-  color: var(--text-primary, #e5e7eb);
-  background: rgba(14, 25, 43, 0.92);
-  border: 1px solid var(--border-panel, #2a3a55);
-  border-radius: 0.35rem;
-  padding: 0.26rem 0.55rem;
+  font-weight: 500;
+  color: var(--text-primary, #0f172a);
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: 0.42rem;
+  padding: 0.28rem 0.6rem;
   outline: none;
   cursor: pointer;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .course-select:hover,
 .course-select:focus {
-  border-color: var(--metric-avg, #1890ff);
+  border-color: var(--metric-avg, #2563eb);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
 }
 
 .week-chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  color: var(--text-primary, #e5e7eb);
-  background: rgba(21, 30, 50, 0.85);
+  gap: 0.42rem;
+  color: var(--text-primary, #0f172a);
+  background: #F8FAFC;
+  border-color: #E2E8F0;
 }
 
 .week-chip__dot {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: var(--metric-avg, #1890ff);
-  box-shadow: 0 0 8px var(--metric-avg, #1890ff);
+  background: var(--metric-avg, #2563eb);
+}
+
+.week-chip__text {
+  font-weight: 600;
 }
 
 .week-chip__phase {
-  color: var(--metric-avg, #1890ff);
-  font-size: 0.76rem;
-  padding-left: 0.3rem;
-  border-left: 1px solid var(--border-panel, #2a3a55);
+  color: #1D4ED8;
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding-left: 0.4rem;
+  border-left: 1px solid #CBD5E1;
 }
 
 .student-chip {
@@ -145,22 +162,23 @@ const totalStudentsText = computed(() => {
   align-items: center;
   gap: 0.35rem;
   font-size: 0.78rem;
-  color: #fff;
-  background: rgba(255, 77, 79, 0.18);
-  border: 1px solid rgba(255, 77, 79, 0.55);
+  font-weight: 500;
+  color: #DC2626;
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
   border-radius: 999px;
-  padding: 0.22rem 0.65rem;
+  padding: 0.22rem 0.68rem;
   cursor: pointer;
   transition: background 0.2s;
 }
 
 .student-chip:hover {
-  background: rgba(255, 77, 79, 0.32);
+  background: #FEE2E2;
 }
 
 .student-chip__close {
   font-weight: 700;
-  opacity: 0.85;
+  opacity: 0.8;
 }
 
 @media (max-width: 1480px) {

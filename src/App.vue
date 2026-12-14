@@ -32,31 +32,30 @@ watch(
     <TopHeader />
 
     <main class="dash-grid">
-      <!-- 左栏 30%：成员 B 教学瓶颈诊断 -->
+      <!-- 左栏 30%：教学瓶颈诊断 -->
       <div class="dash-col">
-        <PanelCard title="考核节点流失路径" note="桑基图 · 成员 B" class="flex-3">
+        <PanelCard title="考核节点流失路径" note="三阶段考核状态流转" class="flex-3">
           <AssessmentSankey :course-key="store.selectedCourse" />
         </PanelCard>
-        <PanelCard title="优生 vs 困难生资源使用对比" note="成员 B" class="flex-2">
+        <PanelCard title="优生 vs 困难生资源使用对比" note="六类 VLE 资源生均点击" class="flex-2">
           <ResourceCompareChart :course-key="store.selectedCourse" />
         </PanelCard>
       </div>
 
-      <!-- 中栏 40%：成员 A + 成员 C -->
+      <!-- 中栏 40%：本周态势与学情分层 -->
       <div class="dash-col--center">
-        <PanelCard title="本周核心指标" note="KPI 卡片组 · 成员 A" :loading="store.overviewLoading">
-          <KpiCards />
+        <KpiCards />
+
+        <PanelCard title="周度交互与退课趋势" note="点击量与退课潮时序对比" :loading="store.overviewLoading">
+          <div class="trend-panel">
+            <div class="trend-panel__chart">
+              <WeeklyTrendChart />
+            </div>
+            <WeekTimeline />
+          </div>
         </PanelCard>
 
-        <PanelCard title="周度交互与退课趋势" note="双轴图 + DDL 标线 · 成员 A" :loading="store.overviewLoading">
-          <WeeklyTrendChart />
-        </PanelCard>
-
-        <PanelCard title="教学周时间轴" note="Timeline 滑块 · 成员 A">
-          <WeekTimeline />
-        </PanelCard>
-
-        <PanelCard title="班级学情四象限分层" note="学习投入 × 测评成绩 · 成员 C">
+        <PanelCard title="班级学情四象限分层" note="学习投入 × 测评成绩">
           <BehaviorScatter
             :course-key="store.selectedCourse"
             :current-week="store.currentWeek"
@@ -68,9 +67,9 @@ watch(
         </PanelCard>
       </div>
 
-      <!-- 右栏 30%：成员 D 靶向督学 -->
+      <!-- 右栏 30%：靶向督学与个体下钻 -->
       <div class="dash-col">
-        <PanelCard title="本周高危学生督学榜单" note="成员 D" class="flex-3">
+        <PanelCard title="本周高危学生督学榜单" note="按综合风险分降序 · 点击下钻" class="flex-3">
           <RiskAlertTable
             :course-key="store.selectedCourse"
             :current-week="store.currentWeek"
@@ -78,7 +77,7 @@ watch(
             @update:selected-student-id="store.selectStudent"
           />
         </PanelCard>
-        <PanelCard title="学生 vs 班级均值 五维雷达" note="成员 D" class="flex-2">
+        <PanelCard title="学生 vs 班级均值 五维雷达" note="个体五维短板 vs 班级均值" class="flex-2">
           <StudentRadar
             :course-key="store.selectedCourse"
             :current-week="store.currentWeek"
@@ -89,3 +88,18 @@ watch(
     </main>
   </div>
 </template>
+
+<style scoped>
+.trend-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  gap: 0.35rem;
+}
+
+.trend-panel__chart {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+</style>

@@ -1,32 +1,32 @@
 :root {
-  --bg-app: #0B1120;
-  --bg-panel: #151E32;
-  --bg-panel-hover: #1C2740;
-  --border-panel: #2A3A55;
-  --grid-line: #1E2A44;
+  --bg-app: #F4F6F9;
+  --bg-panel: #FFFFFF;
+  --bg-panel-hover: #F8FAFC;
+  --border-panel: #E2E8F0;
+  --grid-line: #E2E8F0;
 
-  --text-primary: #E5E7EB;
-  --text-secondary: #A9B4C7;
-  --text-muted: #8B98AD;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
 
-  --risk-high: #FF4D4F;
-  --risk-medium: #FAAD14;
-  --risk-low: #52C41A;
-  --metric-avg: #1890FF;
+  --risk-high: #EF4444;
+  --risk-medium: #F59E0B;
+  --risk-low: #10B981;
+  --metric-avg: #2563EB;
 
-  --quadrant-q1: #52C41A;
-  --quadrant-q2: #1890FF;
-  --quadrant-q3: #FF4D4F;
-  --quadrant-q4: #FAAD14;
+  --quadrant-q1: #10B981;
+  --quadrant-q2: #2563EB;
+  --quadrant-q3: #EF4444;
+  --quadrant-q4: #F59E0B;
 
-  --font-family-base: 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
-  --font-family-num: 'DIN Alternate', 'Bebas Neue', 'Microsoft YaHei', sans-serif;
-  --font-size-kpi: 28px;
-  --font-size-title: 16px;
+  --font-family-base: 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', system-ui, sans-serif;
+  --font-family-num: 'DIN Alternate', 'Inter', 'Microsoft YaHei', sans-serif;
+  --font-size-kpi: 26px;
+  --font-size-title: 15px;
   --font-size-body: 13px;
   --font-size-caption: 12px;
 
-  --panel-radius: 8px;
+  --panel-radius: 10px;
   --panel-padding: 14px;
-  --panel-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  --panel-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
 }
