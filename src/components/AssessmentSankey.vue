@@ -1,12 +1,15 @@
 <template>
   <div class="sankey-wrap">
     <div class="sankey-head">
-      <span class="sankey-sub" v-if="summary">{{ summary }}</span>
-      <span class="sankey-legend">
-        <i class="dot dot-ok"></i>正常推进
-        <i class="dot dot-warn"></i>迟交或缺考
-        <i class="dot dot-lost"></i>已退课
-      </span>
+      <div class="sankey-head-main">
+        <span class="sankey-sub" v-if="summary">{{ summary }}</span>
+        <span class="sankey-legend" title="正常推进 / 迟交或缺考 / 已退课">
+          <i class="dot dot-ok"></i>正常
+          <i class="dot dot-warn"></i>迟交
+          <i class="dot dot-lost"></i>退课
+        </span>
+      </div>
+      <span class="sankey-chain" v-if="nodeChain">考核节点：{{ nodeChain }}</span>
     </div>
     <div class="sankey-body">
       <div v-if="state === 'loading'" class="sankey-empty">数据加载中…</div>
@@ -39,6 +42,7 @@ const chartEl = ref(null)
 const state = ref('loading')
 const errorText = ref('')
 const summary = ref('')
+const nodeChain = ref('')
 
 let chart = null
 let chartHost = null
@@ -124,8 +128,10 @@ function buildOption(data, box) {
     .filter((l) => l.target === `${finalLabel}-已退课`)
     .reduce((sum, l) => sum + l.value, 0)
   summary.value = rootOut
-    ? `开课 ${rootOut} 人 · 至「${finalLabel}」累计流失 ${finalLost} 人（${((finalLost / rootOut) * 100).toFixed(1)}%）`
+    ? `${rootOut} 人 → 流失 ${finalLost}（${((finalLost / rootOut) * 100).toFixed(1)}%）`
     : ''
+  // 考核节点按周次串成一行，替代压在节点上的长标签
+  nodeChain.value = lastLabels.map((l) => l.split('·').pop()).join(' → ')
 
   return {
     tooltip: {
@@ -174,15 +180,9 @@ function buildOption(data, box) {
           backgroundColor: 'rgba(8,13,22,0.66)',
           padding: [1, 3],
           borderRadius: 2,
-          // 每列最大的「正常」节点顺带标出考核名（分两行，避免横向压到邻列），
-          // 其余只留三态简称
-          formatter: (p) => {
-            const st = nodeState(p.name)
-            if (!st) return ''
-            const short = STATE_SHORT[st] || st
-            if (st !== STATE_OK) return short
-            return `${p.name.slice(0, p.name.lastIndexOf('-')).split('·').pop()}\n${short}`
-          }
+          // 节点只留三态简称；考核节点名放到头部一行“W3 → W19 → W34”，
+          // 窄卡片里两行标签会和相邻列的标签叠在一起
+          formatter: (p) => STATE_SHORT[nodeState(p.name)] || ''
         },
         lineStyle: {
           color: 'gradient',
@@ -276,10 +276,25 @@ watch(
 .sankey-head {
   flex: 0 0 auto;
   display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding-bottom: 0.25rem;
+}
+
+.sankey-head-main {
+  display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding-bottom: 0.25rem;
+}
+
+.sankey-chain {
+  font-size: 0.66rem;
+  color: var(--text-sub, #8b98ad);
+  opacity: 0.8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .sankey-sub {

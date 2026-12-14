@@ -79,13 +79,16 @@ body {
   flex: 1 1 auto;
   min-height: 0;
   display: grid;
-  grid-template-columns: 30fr 40fr 30fr;
+  /* minmax(0, ...) 必须写：纯 fr 的最小尺寸取内容宽度，
+     宽表格会把中间栏挤成一条缝 */
+  grid-template-columns: minmax(0, 30fr) minmax(0, 40fr) minmax(0, 30fr);
   gap: var(--gap);
   padding: var(--gap);
 }
 
 .dash-col {
   min-height: 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--gap);
@@ -96,6 +99,7 @@ body {
   grid-template-rows: auto minmax(0, 1.35fr) auto minmax(0, 1fr);
   gap: var(--gap);
   min-height: 0;
+  min-width: 0;
 }
 
 /* 高度配比工具类 */
